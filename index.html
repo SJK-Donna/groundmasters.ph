@@ -196,8 +196,52 @@
     .meta { list-style: none; margin: 34px 0 0; padding: 0; display: grid; gap: 14px; }
     .meta li { display: flex; align-items: center; gap: 10px; font-size: 17px; text-transform: uppercase; line-height: .9; }
     .meta svg { flex: none; }
-    .hero-photo { --step: 30px; aspect-ratio: 4 / 5; max-height: 72vh; width: 100%; will-change: transform; }
-    .hero-photo img { transform: scale(1.08); }
+    .showcase { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .hero-photo { --step: 30px; position: relative; aspect-ratio: 4 / 5; max-height: 68vh; width: 100%; touch-action: pan-y; user-select: none; background: var(--surface-dark); }
+    .slides { position: absolute; inset: 0; transform: scale(1.08); will-change: transform; }
+    .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; z-index: 1; -webkit-user-drag: none; }
+    .slide:nth-child(1) { object-position: 45% 50%; }
+    .slide:nth-child(2) { object-position: 55% 50%; }
+    .slide:nth-child(3) { object-position: 50% 50%; }
+    .slide:nth-child(4) { object-position: 45% 50%; }
+    .slide.is-active { visibility: visible; z-index: 2; }
+    .slide.is-in { visibility: visible; z-index: 3; }
+    /* Hotspot: a bracket reticle on the machine, with a label that opens it in the lineup */
+    .hotspot { position: absolute; left: 0; top: 0; z-index: 4; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-22px, -22px); opacity: 0; color: #fff; font: inherit; }
+    .hs-mark {
+      --b: #fff; position: relative; flex: none; width: 44px; height: 44px;
+      background:
+        linear-gradient(var(--b), var(--b)) 0 0 / 10px 2px, linear-gradient(var(--b), var(--b)) 0 0 / 2px 10px,
+        linear-gradient(var(--b), var(--b)) 100% 0 / 10px 2px, linear-gradient(var(--b), var(--b)) 100% 0 / 2px 10px,
+        linear-gradient(var(--b), var(--b)) 0 100% / 10px 2px, linear-gradient(var(--b), var(--b)) 0 100% / 2px 10px,
+        linear-gradient(var(--b), var(--b)) 100% 100% / 10px 2px, linear-gradient(var(--b), var(--b)) 100% 100% / 2px 10px;
+      background-repeat: no-repeat; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .45));
+    }
+    .hs-mark::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; background: var(--accent-on-dark); }
+    .hs-ping { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border: 1px solid var(--accent-on-dark); }
+    .hs-label {
+      font-size: 13px; font-weight: 500; text-transform: uppercase; line-height: .9; white-space: nowrap;
+      padding: 10px 12px; background: var(--surface-dark); color: var(--foreground-on-dark);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
+      transition: background-color 250ms var(--ease-plate), color 250ms var(--ease-plate);
+    }
+    .hotspot:hover .hs-label, .hotspot:focus-visible .hs-label { background: var(--accent-on-dark); color: var(--surface-black); }
+    .hotspot.flip { flex-direction: row-reverse; transform: translate(calc(-100% + 22px), -22px); }
+    .slide-count { position: absolute; right: 16px; top: 14px; z-index: 4; font-size: 12px; text-transform: uppercase; line-height: .9; color: rgb(255 255 255 / .85); text-shadow: 0 1px 3px rgb(0 0 0 / .5); }
+    .slide-count b { color: #fff; font-weight: 700; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .tabs button {
+      position: relative; display: flex; align-items: baseline; gap: 8px; padding: 10px 0 12px; border: 0; background: none; cursor: pointer; text-align: left;
+      font: inherit; font-size: 13px; font-weight: 500; text-transform: uppercase; line-height: .9; color: var(--foreground-muted); transition: color 150ms var(--ease-entrance);
+    }
+    .tabs button:hover { color: var(--foreground); }
+    .tabs button[aria-selected="true"] { color: var(--foreground); font-weight: 700; }
+    .tabs .tn { font-size: 11px; color: var(--accent); }
+    .tabs .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line); }
+    .tabs .bar i { position: absolute; inset: 0; background: var(--foreground); transform-origin: left; transform: scaleX(0); }
+    .tabs button[aria-selected="true"] .bar i { transform: scaleX(1); }
+    .ft-link { margin-top: 14px; font-size: 13px; color: var(--accent); }
+    #featured { will-change: transform, opacity; }
     .hero-panels { display: flex; flex-direction: column; gap: 28px; }
     .panel { padding: 16px; }
     .panel dl { margin: 16px 0 0; font-size: 14px; text-transform: uppercase; line-height: .9; display: grid; gap: 7px; }
@@ -366,6 +410,8 @@
       .hero { padding-top: 88px; }
       .hero-grid { grid-template-columns: 1fr; gap: 28px; }
       .hero-photo { aspect-ratio: 16 / 11; max-height: none; }
+      .tabs { gap: 8px; }
+      .tabs button { font-size: 12px; flex-direction: column; gap: 6px; }
       .hero-foot { grid-template-columns: 1fr; gap: 18px; align-items: start; }
       .hero-foot .right { justify-content: flex-start; }
       .brands-sec { padding: 140px 0 72px; }
@@ -469,19 +515,39 @@
               </ul>
             </div>
 
-            <figure class="plate hero-photo" id="heroPhoto" data-rise data-delay="300">
-              <img src="assets/photo-aerator-green.jpg" alt="Ride-on deep-tine aerator working a golf green" />
-            </figure>
+            <!-- Showcase: four scenes from the course; tabs, swipe, arrow keys and an autoplay wipe between them -->
+            <div class="showcase" id="showcase" data-rise data-delay="300">
+              <figure class="plate hero-photo" id="heroPhoto" aria-roledescription="carousel" aria-label="Our equipment at work">
+                <div class="slides" id="slides">
+                  <img class="slide is-active" src="assets/hero/fairway-jacobsen-ar530.webp" alt="Jacobsen AR530 rotary mower cutting the rough beside fairway bunkers" />
+                  <img class="slide" src="assets/hero/greens-jacobsen-pgm22.webp" alt="Greenkeeper mowing a putting green with a Jacobsen PGM22" loading="lazy" />
+                  <img class="slide" src="assets/hero/bunker-smithco-sand-star-iii.webp" alt="Smithco Sand Star III raking a golf bunker" loading="lazy" />
+                  <img class="slide" src="assets/hero/spray-smithco-spray-star-1300.webp" alt="Smithco Spray Star 1300 sprayer on a golf fairway" loading="lazy" />
+                  <button class="hotspot" id="hotspot" type="button">
+                    <span class="hs-mark" aria-hidden="true"><i class="hs-ping"></i></span>
+                    <span class="hs-label"><span id="hsName">Jacobsen AR530</span> <span aria-hidden="true">→</span></span>
+                  </button>
+                </div>
+                <figcaption class="slide-count" aria-hidden="true"><b id="slideNo">01</b> / 04</figcaption>
+              </figure>
+              <div class="tabs" id="tabs" role="tablist" aria-label="Choose a scene">
+                <button role="tab" type="button" aria-selected="true" data-slide="0"><span class="tn">01</span>Fairways<i class="bar"><i></i></i></button>
+                <button role="tab" type="button" aria-selected="false" data-slide="1" tabindex="-1"><span class="tn">02</span>Greens<i class="bar"><i></i></i></button>
+                <button role="tab" type="button" aria-selected="false" data-slide="2" tabindex="-1"><span class="tn">03</span>Bunkers<i class="bar"><i></i></i></button>
+                <button role="tab" type="button" aria-selected="false" data-slide="3" tabindex="-1"><span class="tn">04</span>Spraying<i class="bar"><i></i></i></button>
+              </div>
+            </div>
 
             <div class="hero-panels" data-rise data-delay="900">
-              <div class="bracket panel">
-                <p class="eyebrow">Featured</p>
-                <dl>
-                  <dt>Deep-tine aeration</dt>
-                  <dd>Campey Verti-Drain</dd>
-                  <dd>Greens &middot; fairways &middot; pitches</dd>
+              <div class="bracket panel" aria-live="polite">
+                <p class="eyebrow">Now showing</p>
+                <dl id="featured">
+                  <dt id="ftModel">Jacobsen AR530</dt>
+                  <dd id="ftCat">Rotary rough mower</dd>
+                  <dd id="ftScene">Fairways &amp; roughs</dd>
                 </dl>
-                <img class="thumb" src="assets/products/verti-drain-7316.webp" alt="Verti-Drain deep-tine aerator" />
+                <img class="thumb" id="ftThumb" src="assets/products/ar530.webp" alt="" />
+                <button class="tlink ft-link" type="button" id="ftLink">See in lineup →</button>
               </div>
               <div class="bracket panel">
                 <p class="eyebrow">Our lineup</p>
@@ -667,7 +733,6 @@
           <img src="assets/gm-logo.png" alt="Groundmasters.ph" />
           <span>&copy; <span id="year"></span> SJK-Guahan Inc. All prices in Philippine Peso (₱).</span>
           <p class="credits">Photos via Wikimedia Commons, resized:
-            <a href="https://commons.wikimedia.org/wiki/File:091008_ATRGC_Aerifikace_greenu_0024.JPG">aerator</a> by Vít Švajcr (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>);
             <a href="https://commons.wikimedia.org/wiki/File:Iseki_TG_5390.jpg">ISEKI TG5390</a> by Reise Reise (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>);
             <a href="https://commons.wikimedia.org/wiki/File:Husqvarna-Rider.jpg">Husqvarna R16</a> by Cryptic-waveform (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>);
             <a href="https://commons.wikimedia.org/wiki/File:Wacker_Neuson_EZ26.jpg">Wacker Neuson EZ26</a> by Bene Riobó (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Product images courtesy of their manufacturers.</p>
@@ -833,11 +898,15 @@
       <span class="n">${n} models <span>&rarr;</span></span></button>`;
   }).join("") + `<div class="brand-card coverage"><span class="tag">Coverage</span><h3>Luzon &amp; VisMin</h3><p>Sales, delivery and service for clubs, resorts, LGUs and agencies nationwide.</p></div>`;
 
-  function showBrand(name) {
+  // Opens the lineup on one brand, or on one model when `model` is given (the hero hotspot).
+  function showBrand(name, model = "") {
     activeBrand = name;
+    query = model.toLowerCase();
+    document.getElementById("search").value = model;
     renderFilters(); renderProducts();
     scrollToTarget(document.getElementById("catalog"));
   }
+  window.showBrand = showBrand;
   document.getElementById("brandGrid").addEventListener("click", (e) => {
     const card = e.target.closest("[data-brand]");
     if (card) showBrand(card.dataset.brand);
@@ -1293,11 +1362,145 @@
   };
   if (reduced) tlTick(); else whileVisible(tl, tlTick, () => 10);
 
-  // ── Hero photo leans toward the cursor ──
-  const photo = document.getElementById("heroPhoto");
+  // ── Hero showcase: four scenes, wiped in from the foot; tabs, swipe, arrow keys and autoplay ──
+  // hx/hy: where the machine sits in the photo (0–1 of the image), for the hotspot. w/h: the image's own size.
+  const SCENES = [
+    { brand: "Jacobsen", model: "AR530", scene: "Fairways & roughs", thumb: "ar530", w: 1400, h: 933, px: 0.45, hx: 0.55, hy: 0.66 },
+    { brand: "Jacobsen", model: "PGM22", scene: "Greens", thumb: "pgm22", w: 1400, h: 911, px: 0.55, hx: 0.45, hy: 0.70 },
+    { brand: "Smithco", model: "Sand Star III", scene: "Bunkers", thumb: "sand-star-iii", w: 1200, h: 800, px: 0.50, hx: 0.42, hy: 0.56 },
+    { brand: "Smithco", model: "Spray Star 1300", scene: "Spraying", thumb: "spray-star-1300", w: 1200, h: 800, px: 0.45, hx: 0.38, hy: 0.55 },
+  ].map((s) => ({ ...s, cat: PRODUCTS.find((p) => p.model === s.model)?.category ?? "" }));
+  const AUTOPLAY_MS = 6500;
+  const photo = document.getElementById("heroPhoto"), slidesEl = document.getElementById("slides");
+  const slides = [...slidesEl.querySelectorAll(".slide")];
+  const tabs = [...document.querySelectorAll("#tabs [role=tab]")];
+  const hotspot = document.getElementById("hotspot"), showcase = document.getElementById("showcase");
+  const featured = document.getElementById("featured");
+  let current = 0, incoming = -1, elapsed = 0, hovering = false, started = false;
+
+  // Where the machine lands on screen once the photo is cropped to the frame (object-fit: cover).
+  const placeHotspot = () => {
+    const s = SCENES[current], cw = slidesEl.clientWidth, ch = slidesEl.clientHeight;
+    const k = Math.max(cw / s.w, ch / s.h), dw = s.w * k, dh = s.h * k;
+    const x = (cw - dw) * s.px + s.hx * dw, y = (ch - dh) * 0.5 + s.hy * dh;
+    hotspot.style.left = `${x}px`; hotspot.style.top = `${y}px`;
+    hotspot.classList.toggle("flip", x > cw * 0.55);
+  };
+  const hotspotIn = new Spring(1, CFG.ITEM, (v) => {
+    hotspot.style.opacity = v;
+    hotspot.style.translate = `0 ${(1 - v) * 8}px`;
+    hotspot.style.pointerEvents = v > 0.5 ? "auto" : "none";
+  });
+  const featuredIn = new Spring(1, CFG.ITEM, (v) => {
+    featured.style.opacity = v; featured.style.transform = `translateY(${(1 - v) * 0.5}rem)`;
+  });
+  const setFeatured = (s) => {
+    document.getElementById("ftModel").textContent = `${s.brand} ${s.model}`;
+    document.getElementById("ftCat").textContent = s.cat;
+    document.getElementById("ftScene").textContent = s.scene;
+    document.getElementById("ftThumb").src = `assets/products/${s.thumb}.webp`;
+    document.getElementById("hsName").textContent = `${s.brand} ${s.model}`;
+    hotspot.setAttribute("aria-label", `See the ${s.brand} ${s.model} in our lineup`);
+    document.getElementById("slideNo").textContent = String(SCENES.indexOf(s) + 1).padStart(2, "0");
+  };
+
+  // The wipe: the next photo uncovers upward from the foot and settles from 1.06 to 1.
+  const wipe = new Spring(1, { tension: 120, friction: 26 }, (p) => {
+    if (incoming < 0) return;
+    const el = slides[incoming];
+    el.style.clipPath = `inset(${(1 - p) * 100}% 0 0 0)`;
+    el.style.transform = `scale(${1.06 - 0.06 * p})`;
+    if (p >= 1) settle();
+  });
+  function settle() {
+    if (incoming < 0) return;
+    slides[current].classList.remove("is-active");
+    const el = slides[incoming];
+    el.classList.remove("is-in"); el.classList.add("is-active");
+    el.style.clipPath = ""; el.style.transform = "";
+    current = incoming; incoming = -1;
+    placeHotspot(); hotspotIn.to(1);
+  }
+  function go(n, { focus = false } = {}) {
+    n = (n + SCENES.length) % SCENES.length;
+    if (incoming >= 0) settle();            // a click mid-wipe finishes the one in flight first
+    if (n === current) return;
+    elapsed = 0;
+    tabs.forEach((t, i) => {
+      const on = i === n;
+      t.setAttribute("aria-selected", on); t.tabIndex = on ? 0 : -1;
+      t.querySelector(".bar i").style.transform = on && !autoplayOn() ? "scaleX(1)" : "scaleX(0)";
+    });
+    if (focus) tabs[n].focus();
+    hotspotIn.set(0);
+    featuredIn.set(0); setFeatured(SCENES[n]); featuredIn.to(1, 120);
+    incoming = n;
+    const el = slides[n];
+    el.loading = "eager";
+    el.classList.add("is-in");
+    if (reduced) { settle(); return; }
+    el.style.clipPath = "inset(100% 0 0 0)";
+    wipe.set(0); wipe.to(1);
+  }
+  const autoplayOn = () => !reduced;
+  // Relative moves count from the scene on screen, so a wipe in flight is finished first.
+  const step = (d, opts) => { if (incoming >= 0) settle(); go(current + d, opts); };
+
+  tabs.forEach((t, i) => t.addEventListener("click", () => go(i)));
+  document.getElementById("tabs").addEventListener("keydown", (e) => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); step(d, { focus: true }); }
+  });
+  const openScene = () => window.showBrand(SCENES[incoming >= 0 ? incoming : current].brand, SCENES[incoming >= 0 ? incoming : current].model);
+  hotspot.addEventListener("click", openScene);
+  document.getElementById("ftLink").addEventListener("click", openScene);
+
+  // Swipe on touch: a horizontal flick of 40px changes scene; vertical drags still scroll the page.
+  let downX = null, downY = 0;
+  photo.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") { downX = e.clientX; downY = e.clientY; } });
+  photo.addEventListener("pointerup", (e) => {
+    if (downX == null) return;
+    const dx = e.clientX - downX, dy = e.clientY - downY;
+    downX = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) step(dx < 0 ? 1 : -1);
+  });
+  photo.addEventListener("pointercancel", () => (downX = null));
+
+  // Autoplay pauses while the reader is on the showcase, while the tab is hidden, and once the hero is scrolled away.
+  showcase.addEventListener("pointerenter", () => (hovering = true));
+  showcase.addEventListener("pointerleave", () => (hovering = false));
+  showcase.addEventListener("focusin", () => (hovering = true));
+  showcase.addEventListener("focusout", () => (hovering = false));
+  let lastT = 0;
+  const autoplay = (t) => {
+    const dt = lastT ? Math.min(t - lastT, 100) : 0;
+    lastT = t;
+    if (!started || hovering || document.hidden || scrollY > innerHeight * 0.6) return;
+    elapsed += dt;
+    tabs[incoming >= 0 ? incoming : current].querySelector(".bar i").style.transform = `scaleX(${Math.min(1, elapsed / AUTOPLAY_MS)})`;
+    if (elapsed >= AUTOPLAY_MS) step(1);
+  };
+  if (autoplayOn()) {
+    tabs[0].querySelector(".bar i").style.transform = "scaleX(0)";
+    whileVisible(photo, autoplay, () => 0);
+  }
+  // The hotspot's ping: a square that widens and fades every 1.8s, on the shared ticker.
+  const ping = hotspot.querySelector(".hs-ping");
+  if (!reduced) whileVisible(photo, (t) => {
+    const k = (t % 1800) / 1800, e = 1 - (1 - k) ** 3;
+    ping.style.transform = `scale(${1 + e * 4})`; ping.style.opacity = `${1 - k}`;
+  }, () => 1000 / 60);
+
+  new ResizeObserver(placeHotspot).observe(slidesEl);
+  setFeatured(SCENES[0]); placeHotspot();
+  hotspotIn.set(0);   // fades in once the intro has played (see startHero)
+  // Warm the other three photos once the page is idle, so the first wipe never shows a half-loaded image.
+  addEventListener("load", () => setTimeout(() => slides.forEach((s) => (s.loading = "eager")), 1500), { once: true });
+
+  // The photo leans toward the cursor.
   if (!reduced && matchMedia("(hover: hover) and (pointer: fine)").matches) {
     const tx = new Spring(0, CFG.TILT), ty = new Spring(0, CFG.TILT);
-    const apply = () => (photo.querySelector("img").style.transform = `scale(1.08) translate(${tx.value * -12}px, ${ty.value * -10}px)`);
+    const apply = () => (slidesEl.style.transform = `scale(1.08) translate(${tx.value * -12}px, ${ty.value * -10}px)`);
     tx.onChange = ty.onChange = apply;
     addEventListener("pointermove", (e) => {
       if (scrollY > innerHeight) return;
@@ -1310,7 +1513,7 @@
   const veilFill = document.getElementById("veilFill"), veilBar = document.getElementById("veilBar");
   const veilContent = document.getElementById("veilContent"), veilMeter = document.getElementById("veilMeter");
   const veilName = document.getElementById("veilName");
-  const startHero = () => animated.filter(inHero).forEach((el) => play(el));
+  const startHero = () => { animated.filter(inHero).forEach((el) => play(el)); setTimeout(() => { started = true; if (incoming < 0) hotspotIn.to(1); }, 1600); };
   if (reduced) {
     veil.remove(); startHero();
   } else {
