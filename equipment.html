@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en-PH">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Equipment | Groundmasters.ph</title>
+  <meta name="description" content="Every model Groundmasters.ph supplies in the Philippines: Jacobsen, Smithco, Husqvarna, Campey, ISEKI, Wacker Neuson and Trimax turf and grounds equipment, with full specifications." />
+  <link rel="icon" type="image/png" href="assets/gm-mark.png" />
+  <link rel="apple-touch-icon" href="assets/gm-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+</head>
+<body>
+
+<header class="masthead solid" id="masthead">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><img src="assets/gm-mark.png" alt="" /><span>GROUND<b>MASTERS</b>.PH</span></a>
+    <nav class="mast-nav" aria-label="Main">
+      <ul>
+        <li><a href="index.html#brands">Brands</a></li>
+        <li><a href="equipment.html" aria-current="page">Equipment</a></li>
+        <li><a href="index.html#services">Services</a></li>
+        <li><a href="index.html#government">Government</a></li>
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#branches">Branches</a></li>
+      </ul>
+    </nav>
+    <div class="mast-right">
+      <button class="quote-link" type="button" data-open-quote><span aria-hidden="true">[ </span><span class="ql">My quote </span><span class="quote-count" id="quoteCount">0</span><span aria-hidden="true"> → ]</span></button>
+      <button class="burger" type="button" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="sheet"><i></i><i></i></button>
+    </div>
+  </div>
+</header>
+
+<div class="sheet static-sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Menu">
+  <div class="sheet-top">
+    <a class="brand" href="index.html"><img src="assets/gm-mark.png" alt="" /><span>GROUND<b>MASTERS</b>.PH</span></a>
+    <button class="sheet-close" type="button" id="sheetClose" aria-label="Close menu"><i></i><i></i></button>
+  </div>
+  <nav aria-label="Mobile">
+    <a href="index.html#brands">Brands</a>
+    <a href="equipment.html">Equipment</a>
+    <a href="index.html#services">Services</a>
+    <a href="index.html#government">Government</a>
+    <a href="index.html#about">About</a>
+    <a href="index.html#branches">Branches</a>
+    <a href="index.html#contact">Contact</a>
+  </nav>
+</div>
+
+<main>
+  <section class="page-head" aria-labelledby="pageTitle">
+    <div class="wrap">
+      <p class="crumbs"><a href="index.html">Home</a> / Equipment</p>
+      <h1 class="display" id="pageTitle">All equipment</h1>
+      <p><span data-model-count>85</span> models from seven global brands. Click any photo for full details and specifications, add units to your quote, or ask us for an on-site demo.</p>
+    </div>
+  </section>
+
+  <section class="sec page-catalog" id="catalog" aria-label="Equipment catalog">
+    <div class="wrap">
+      <div class="sec-head" style="margin-bottom:20px">
+        <div class="filters" id="filters" role="group" aria-label="Filter by brand" style="margin:0"></div>
+        <input class="search" id="search" type="search" placeholder="Search model, e.g. GX560" aria-label="Search equipment" />
+      </div>
+      <div class="grid" id="productGrid"></div>
+      <p class="price-note">Quotations are in Philippine Peso (₱), VAT-inclusive, ex-warehouse Manila. Delivery outside Metro Manila, extended warranty and optional accessories are quoted separately. Specifications are the manufacturers' and may vary by market and configuration; your formal quotation prevails.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="mini-foot">
+  <div class="wrap">
+    <span>&copy; <span id="year"></span> SJK-Guahan Inc &middot; Groundmasters.ph</span>
+    <span><a href="tel:+63277455089">(02) 7745-5089</a> &middot; <a href="mailto:info@sjkguahan.com">info@sjkguahan.com</a> &middot; <a href="index.html#branches">Branches</a></span>
+  </div>
+</footer>
+
+<div class="drawer-bg" id="drawerBg"></div>
+<aside class="drawer" id="drawer" aria-label="Quote request">
+  <div class="drawer-head">
+    <h3>My Quote</h3>
+    <button class="x" type="button" id="closeDrawer" aria-label="Close">&times;</button>
+  </div>
+  <div class="drawer-body" id="quoteLines"></div>
+  <div class="totals">
+    <div><span>Priced items</span><span id="tSub">₱0.00</span></div>
+    <div><span>Items to be quoted</span><span id="tTbq">0</span></div>
+    <div class="grand"><span>Estimated total</span><span id="tGrand">₱0.00</span></div>
+    <form class="form" id="quoteForm">
+      <select name="type" aria-label="Request type">
+        <option value="Quotation">I'd like a quotation</option>
+        <option value="Demo">I'd like an on-site demo</option>
+        <option value="Government quotation">Government / PhilGEPS quotation</option>
+      </select>
+      <input name="name" required placeholder="Full name" autocomplete="name" />
+      <input name="org" placeholder="Club / company / agency" autocomplete="organization" />
+      <input name="email" type="email" required placeholder="Email" autocomplete="email" />
+      <input name="phone" placeholder="Mobile number" autocomplete="tel" />
+      <textarea name="notes" rows="2" placeholder="Delivery location, timeline, notes"></textarea>
+      <button class="cta" type="submit">Send request</button>
+    </form>
+  </div>
+</aside>
+
+<script src="assets/js/product-details.js"></script>
+<script src="assets/js/catalog.js"></script>
+<script>
+  // Mobile menu (the home page animates it; here it simply opens and closes)
+  const sheet = document.getElementById("sheet"), burger = document.getElementById("burger");
+  const setSheet = (open) => {
+    sheet.classList.toggle("open", open); sheet.style.opacity = open ? 1 : 0;
+    burger.setAttribute("aria-expanded", open);
+    document.documentElement.classList.toggle("locked", open);
+    if (open) document.getElementById("sheetClose").focus();
+  };
+  burger.addEventListener("click", () => setSheet(true));
+  document.getElementById("sheetClose").addEventListener("click", () => setSheet(false));
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && sheet.classList.contains("open")) setSheet(false); });
+</script>
+</body>
+</html>

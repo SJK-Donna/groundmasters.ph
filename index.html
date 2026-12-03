@@ -10,437 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      /* Tier 1 — raw values. The only place a literal colour appears. */
-      --raw-green-600: #037A55;
-      --raw-green-900: #0B3D2C;
-      --raw-gold-500: #C9952F;
-      --raw-gold-100: #F3E6C7;
-      --raw-ice-50: #F5F7F3;
-      --raw-ice-100: #E4EAE2;
-      --raw-ice-200: #DCE3D9;
-      --raw-ink-950: #0B120E;
-      --raw-ink-900: #0F1A14;
-      --raw-ink-800: #17251D;
-      --raw-ink-700: #26362C;
-      --raw-steel-400: #AEBBB2;
-      --raw-white: #FFFFFF;
-
-      /* Tier 2 — roles */
-      --background: var(--raw-ice-50);
-      --surface: var(--raw-white);
-      --foreground: var(--raw-ink-950);
-      --foreground-muted: rgb(11 18 14 / .5);
-      --contour: var(--raw-ice-100);
-      --line: var(--raw-ice-200);
-      --surface-dark: var(--raw-ink-900);
-      --surface-dark-raised: var(--raw-ink-800);
-      --surface-black: var(--raw-ink-950);
-      --border-on-dark: var(--raw-ink-700);
-      --foreground-on-dark: var(--raw-white);
-      --foreground-on-dark-muted: var(--raw-steel-400);
-      --foreground-on-dark-faint: rgb(255 255 255 / .4);
-      --accent: var(--raw-green-600);          /* accent on light ground */
-      --accent-on-dark: var(--raw-gold-500);   /* accent on dark ground */
-      --accent-soft: var(--raw-gold-100);
-      --green-deep: var(--raw-green-900);
-
-      --font-sans: "Space Grotesk", system-ui, sans-serif;
-      --font-display: "Oswald", Impact, sans-serif;
-      --ease-entrance: cubic-bezier(0.2, 0, 0, 1);
-      --ease-plate: cubic-bezier(0.33, 0, 0, 1);
-      --gutter: clamp(16px, 2.2vw, 32px);
-    }
-    * { box-sizing: border-box; }
-    html { -webkit-text-size-adjust: 100%; }
-    html.lenis, html.lenis body { height: auto; }
-    .lenis.lenis-smooth { scroll-behavior: auto !important; }
-    html.locked { overflow: hidden; }
-    body {
-      margin: 0; min-height: 100lvh;
-      font-family: var(--font-sans);
-      background: var(--background); color: var(--foreground);
-      line-height: 1.5;
-    }
-    img { max-width: 100%; display: block; }
-    a { color: inherit; }
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-    .wrap { max-width: 1320px; margin: 0 auto; padding: 0 var(--gutter); }
-    .up { text-transform: uppercase; line-height: .9; }
-
-    /* Display type */
-    .display { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; line-height: .95; margin: 0; letter-spacing: -.005em; }
-    .eyebrow { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: -.02em; line-height: .9; color: var(--accent); margin: 0; }
-    .on-dark .eyebrow { color: var(--accent-on-dark); }
-
-    /* Text engine: each unit is an inline-block span driven by a spring. No overflow clip. */
-    [data-split] { display: flex; flex-wrap: wrap; column-gap: .25em; }
-    [data-split="letters"] { column-gap: 0; }
-    .u { display: inline-block; will-change: transform, opacity; }
-    .u.em { color: var(--accent); }
-    .js [data-rise], .js .u { opacity: 0; }
-
-    /* Bracket panel: four 10px corner strokes, no border, no fill */
-    .bracket {
-      --b: currentColor; position: relative;
-      background:
-        linear-gradient(var(--b), var(--b)) 0 0 / 10px 1px, linear-gradient(var(--b), var(--b)) 0 0 / 1px 10px,
-        linear-gradient(var(--b), var(--b)) 100% 0 / 10px 1px, linear-gradient(var(--b), var(--b)) 100% 0 / 1px 10px,
-        linear-gradient(var(--b), var(--b)) 0 100% / 10px 1px, linear-gradient(var(--b), var(--b)) 0 100% / 1px 10px,
-        linear-gradient(var(--b), var(--b)) 100% 100% / 10px 1px, linear-gradient(var(--b), var(--b)) 100% 100% / 1px 10px;
-      background-repeat: no-repeat;
-    }
-
-    /* Chamfered CTA with a flood on hover */
-    .cta {
-      --chamfer: 10px; position: relative; isolation: isolate;
-      display: inline-flex; align-items: center; justify-content: center; gap: 1.2em;
-      min-height: 52px; padding: 0 28px; border: 0; cursor: pointer;
-      font: inherit; font-size: 16px; font-weight: 500; text-transform: uppercase; line-height: .9; text-decoration: none;
-      color: var(--accent-on-dark); background: var(--surface-dark);
-      clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%);
-      transition: color 250ms var(--ease-plate);
-    }
-    .cta::before {
-      content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent-on-dark);
-      transform: scaleX(0); transform-origin: left; transition: transform 250ms var(--ease-plate);
-    }
-    .cta::after {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      box-shadow: inset 0 0 0 1px rgb(201 149 47 / .3);
-    }
-    .cta:hover, .cta:focus-visible { color: var(--surface-black); }
-    .cta:hover::before, .cta:focus-visible::before { transform: scaleX(1); }
-    .cta svg { width: .8em; height: .62em; transition: transform 150ms var(--ease-entrance); }
-    .cta:hover svg { transform: translateX(4px); }
-    .cta.light { background: var(--accent-on-dark); color: var(--surface-black); }
-    .cta.light::before { background: var(--foreground-on-dark); }
-
-    .tlink { font-size: 14px; font-weight: 500; text-transform: uppercase; line-height: .9; text-decoration: none; color: var(--foreground); transition: color 150ms var(--ease-entrance); background: none; border: 0; padding: 0; font-family: inherit; cursor: pointer; }
-    .tlink:hover { color: var(--accent); }
-    .on-dark .tlink { color: var(--foreground-on-dark); }
-    .on-dark .tlink:hover { color: var(--accent-on-dark); }
-
-    /* Stepped-corner photo plate */
-    .plate { --step: 22px; margin: 0; overflow: hidden; clip-path: polygon(var(--step) 0, 100% 0, 100% calc(100% - var(--step)), calc(100% - var(--step)) 100%, 0 100%, 0 var(--step)); }
-    .plate img { width: 100%; height: 100%; object-fit: cover; }
-
-    /* ── Masthead ─────────────────────────────────────────────── */
-    .masthead {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
-      transition: background-color 250ms var(--ease-entrance), box-shadow 250ms var(--ease-entrance);
-    }
-    .masthead.solid { background: rgb(245 247 243 / .92); backdrop-filter: blur(10px); box-shadow: 0 1px 0 var(--line); }
-    .masthead .bar { position: relative; display: flex; align-items: center; justify-content: space-between; height: 68px; }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; position: relative; z-index: 1; }
-    .brand img { height: 34px; width: auto; }
-    .brand span { font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: .02em; color: var(--green-deep); }
-    .brand span b { color: var(--raw-gold-500); font-weight: 700; }
-    .mast-nav { position: absolute; left: 50%; transform: translateX(-50%); }
-    .mast-nav ul { list-style: none; display: flex; gap: clamp(24px, 3.4vw, 56px); margin: 0; padding: 0; }
-    .mast-nav a { font-size: 14px; text-transform: uppercase; line-height: .9; text-decoration: none; color: var(--foreground); transition: color 150ms var(--ease-entrance); white-space: nowrap; }
-    .mast-nav a:hover { color: var(--accent); }
-    .quote-link { font: inherit; font-size: 15px; font-weight: 700; text-transform: uppercase; line-height: .9; background: none; border: 0; cursor: pointer; color: var(--foreground); padding: 8px 0; transition: color 150ms var(--ease-entrance); white-space: nowrap; }
-    .quote-link:hover { color: var(--accent); }
-    .quote-count { color: var(--accent); }
-    .burger { display: none; background: none; border: 0; padding: 8px; margin-right: -8px; cursor: pointer; }
-    .burger i { display: block; width: 24px; height: 1px; background: var(--foreground); }
-    .burger i + i { margin-top: 5px; }
-    .mast-right { display: flex; align-items: center; gap: 18px; position: relative; z-index: 1; }
-
-    .sheet { position: fixed; inset: 0; z-index: 60; background: var(--background); padding: 18px var(--gutter) 32px; display: none; flex-direction: column; opacity: 0; }
-    .sheet.open { display: flex; }
-    .sheet-top { display: flex; justify-content: space-between; align-items: center; height: 50px; }
-    .sheet-close { position: relative; width: 40px; height: 40px; background: none; border: 0; cursor: pointer; }
-    .sheet-close i { position: absolute; left: 8px; top: 50%; width: 24px; height: 1px; background: var(--foreground); }
-    .sheet-close i:first-child { transform: rotate(45deg); }
-    .sheet-close i:last-child { transform: rotate(-45deg); }
-    .sheet nav { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px; }
-    .sheet nav a { font-family: var(--font-display); font-weight: 700; font-size: clamp(38px, 9vw, 52px); text-transform: uppercase; line-height: .95; text-decoration: none; color: var(--foreground); opacity: 0; }
-    .sheet nav a:hover { color: var(--accent); }
-
-    /* ── Loading veil ────────────────────────────────────────── */
-    .veil { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--background); }
-    .veil-content { display: flex; flex-direction: column; align-items: center; }
-    .veil-mark { position: relative; width: 92px; height: 96px; -webkit-mask: url(assets/gm-mark.png) center / contain no-repeat; mask: url(assets/gm-mark.png) center / contain no-repeat; }
-    .veil-mark .shell, .veil-mark .fill { position: absolute; inset: 0; background: var(--green-deep); }
-    .veil-mark .shell { opacity: .12; }
-    .veil-mark .fill { transform-origin: top; transform: scaleY(0); }
-    .veil-name { margin: 28px 0 0; font-size: 16px; text-transform: uppercase; line-height: .9; letter-spacing: .18em; opacity: 0; }
-    .veil-meter { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: var(--line); }
-    .veil-meter i { position: absolute; inset: 0; background: var(--green-deep); transform-origin: left; transform: scaleX(0); }
-    .no-js .veil { display: none; }
-
-    /* ── Sticky stack ────────────────────────────────────────── */
-    .stack { position: relative; background: var(--surface-black); }
-    .layer { position: relative; }
-    .layer-inner { transform-origin: center; }
-    .shade { position: absolute; inset: 0; background: var(--surface-black); opacity: 0; pointer-events: none; }
-    @media (min-width: 1024px) and (min-height: 700px) {
-      .layer.pin { position: sticky; top: 0; }
-      .layer.pin:nth-child(1) { z-index: 0; }
-      .layer.pin:nth-child(2) { z-index: 10; }
-      .layer.last { z-index: 20; }
-    }
-
-    /* Contour canvases */
-    .contours { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
-
-    /* ── 1 · Hero ────────────────────────────────────────────── */
-    .hero { position: relative; isolation: isolate; min-height: 100lvh; overflow: hidden; background: var(--background); display: flex; flex-direction: column; padding: 96px 0 28px; }
-    .hero > .wrap { position: relative; z-index: 1; width: 100%; }
-    .hero-grid { flex: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) 236px; gap: clamp(24px, 3vw, 48px); align-items: center; }
-    .hero-id .id-tag { font-size: 14px; text-transform: uppercase; line-height: .9; color: var(--foreground-muted); margin: 0 0 18px; }
-    .hero h1 { font-size: clamp(52px, 6.4vw, 104px); max-width: 7.4em; }
-    .meta { list-style: none; margin: 34px 0 0; padding: 0; display: grid; gap: 14px; }
-    .meta li { display: flex; align-items: center; gap: 10px; font-size: 17px; text-transform: uppercase; line-height: .9; }
-    .meta svg { flex: none; }
-    .showcase { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-    .hero-photo { --step: 30px; position: relative; aspect-ratio: 4 / 5; max-height: 68vh; width: 100%; touch-action: pan-y; user-select: none; background: var(--surface-dark); }
-    .slides { position: absolute; inset: 0; transform: scale(1.08); will-change: transform; }
-    .slide { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; visibility: hidden; z-index: 1; -webkit-user-drag: none; }
-    .slide:nth-child(1) { object-position: 45% 50%; }
-    .slide:nth-child(2) { object-position: 55% 50%; }
-    .slide:nth-child(3) { object-position: 50% 50%; }
-    .slide:nth-child(4) { object-position: 45% 50%; }
-    .slide.is-active { visibility: visible; z-index: 2; }
-    .slide.is-in { visibility: visible; z-index: 3; }
-    /* Hotspot: a bracket reticle on the machine, with a label that opens it in the lineup */
-    .hotspot { position: absolute; left: 0; top: 0; z-index: 4; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; cursor: pointer; transform: translate(-22px, -22px); opacity: 0; color: #fff; font: inherit; }
-    .hs-mark {
-      --b: #fff; position: relative; flex: none; width: 44px; height: 44px;
-      background:
-        linear-gradient(var(--b), var(--b)) 0 0 / 10px 2px, linear-gradient(var(--b), var(--b)) 0 0 / 2px 10px,
-        linear-gradient(var(--b), var(--b)) 100% 0 / 10px 2px, linear-gradient(var(--b), var(--b)) 100% 0 / 2px 10px,
-        linear-gradient(var(--b), var(--b)) 0 100% / 10px 2px, linear-gradient(var(--b), var(--b)) 0 100% / 2px 10px,
-        linear-gradient(var(--b), var(--b)) 100% 100% / 10px 2px, linear-gradient(var(--b), var(--b)) 100% 100% / 2px 10px;
-      background-repeat: no-repeat; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .45));
-    }
-    .hs-mark::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; background: var(--accent-on-dark); }
-    .hs-ping { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border: 1px solid var(--accent-on-dark); }
-    .hs-label {
-      font-size: 13px; font-weight: 500; text-transform: uppercase; line-height: .9; white-space: nowrap;
-      padding: 10px 12px; background: var(--surface-dark); color: var(--foreground-on-dark);
-      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 7px), calc(100% - 7px) 100%, 0 100%);
-      transition: background-color 250ms var(--ease-plate), color 250ms var(--ease-plate);
-    }
-    .hotspot:hover .hs-label, .hotspot:focus-visible .hs-label { background: var(--accent-on-dark); color: var(--surface-black); }
-    .hotspot.flip { flex-direction: row-reverse; transform: translate(calc(-100% + 22px), -22px); }
-    .slide-count { position: absolute; right: 16px; top: 14px; z-index: 4; font-size: 12px; text-transform: uppercase; line-height: .9; color: rgb(255 255 255 / .85); text-shadow: 0 1px 3px rgb(0 0 0 / .5); }
-    .slide-count b { color: #fff; font-weight: 700; }
-    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    .tabs button {
-      position: relative; display: flex; align-items: baseline; gap: 8px; padding: 10px 0 12px; border: 0; background: none; cursor: pointer; text-align: left;
-      font: inherit; font-size: 13px; font-weight: 500; text-transform: uppercase; line-height: .9; color: var(--foreground-muted); transition: color 150ms var(--ease-entrance);
-    }
-    .tabs button:hover { color: var(--foreground); }
-    .tabs button[aria-selected="true"] { color: var(--foreground); font-weight: 700; }
-    .tabs .tn { font-size: 11px; color: var(--accent); }
-    .tabs .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line); }
-    .tabs .bar i { position: absolute; inset: 0; background: var(--foreground); transform-origin: left; transform: scaleX(0); }
-    .tabs button[aria-selected="true"] .bar i { transform: scaleX(1); }
-    .ft-link { margin-top: 14px; font-size: 13px; color: var(--accent); }
-    #featured { will-change: transform, opacity; }
-    .hero-panels { display: flex; flex-direction: column; gap: 28px; }
-    .panel { padding: 16px; }
-    .panel dl { margin: 16px 0 0; font-size: 14px; text-transform: uppercase; line-height: .9; display: grid; gap: 7px; }
-    .panel dt { font-weight: 700; }
-    .panel dd { margin: 0; }
-    .panel .thumb { margin-top: 18px; height: 92px; width: 100%; object-fit: contain; object-position: left center; mix-blend-mode: multiply; }
-    .stats-dl { grid-template-columns: repeat(3, 1fr) !important; gap: 12px !important; margin-top: 22px !important; }
-    .stats-dl > div { display: flex; flex-direction: column-reverse; gap: 10px; }
-    .stats-dl dt { font-size: 12px; font-weight: 400; letter-spacing: -.04em; white-space: nowrap; }
-    .stats-dl dd { font-family: var(--font-display); font-weight: 500; font-size: 38px; line-height: .72; letter-spacing: -.04em; }
-    .hero-foot { margin-top: 28px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 32px; }
-    .hero-foot .lead { margin: 0; max-width: 470px; font-size: 15px; color: var(--foreground-muted); color: rgb(11 18 14 / .7); }
-    .hero-foot .right { display: flex; justify-content: flex-end; gap: 36px; }
-
-    /* ── 2 · Brands (dark) ───────────────────────────────────── */
-    .brands-sec { position: relative; min-height: 100lvh; background: var(--surface-dark); color: var(--foreground-on-dark); overflow: hidden; display: flex; flex-direction: column; justify-content: center; padding: 150px 0 90px; }
-    .seam { position: absolute; left: 0; right: 0; top: 0; height: 168px; width: 100%; pointer-events: none; z-index: 1; }
-    .brands-sec .wrap { position: relative; z-index: 2; width: 100%; }
-    .sec-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 40px; }
-    .sec-head h2 { font-size: clamp(40px, 4.6vw, 64px); }
-    .sec-head p { margin: 14px 0 0; max-width: 520px; font-size: 15px; }
-    .on-dark .sec-head p { color: var(--foreground-on-dark-muted); }
-    .brands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--border-on-dark); border: 1px solid var(--border-on-dark); }
-    .brand-card {
-      position: relative; text-align: left; font: inherit; color: inherit; cursor: pointer; border: 0;
-      background: var(--surface-dark); padding: 26px 24px 24px; min-height: 196px; display: flex; flex-direction: column;
-      transition: background-color 250ms var(--ease-plate);
-    }
-    .brand-card:hover, .brand-card:focus-visible { background: var(--surface-dark-raised); }
-    .brand-card .tag { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: -.02em; line-height: .9; color: var(--accent-on-dark); }
-    .brand-card h3 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: 30px; line-height: .95; margin: 14px 0 0; }
-    .brand-card p { margin: 12px 0 0; font-size: 14px; color: var(--foreground-on-dark-muted); flex: 1; }
-    .brand-card .n { margin-top: 18px; font-size: 13px; font-weight: 500; text-transform: uppercase; line-height: .9; color: var(--foreground-on-dark); }
-    .brand-card .n span { color: var(--accent-on-dark); transition: margin 150ms var(--ease-entrance); }
-    .brand-card:hover .n span { margin-left: 4px; }
-    .brand-card.coverage { background: var(--accent-on-dark); color: var(--surface-black); cursor: default; }
-    .brand-card.coverage .tag, .brand-card.coverage p { color: rgb(11 18 14 / .7); }
-
-    /* ── 3 · Field timeline (dark) ───────────────────────────── */
-    .tl-sec { position: relative; background: var(--surface-black); color: var(--foreground-on-dark); padding: 120px 0 120px; }
-    .tl { position: relative; margin-top: 40px; }
-    .rail { position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: rgb(255 255 255 / .2); }
-    .rail .thread { position: absolute; left: 0; top: 0; width: 1px; height: 100%; background: var(--foreground-on-dark); transform-origin: top; transform: scaleY(0); }
-    .rail .marker { position: absolute; left: -6px; top: 0; width: 13px; height: 13px; border: 1px solid var(--accent-on-dark); background: var(--surface-black); }
-    .row { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 0 96px; align-items: center; padding: 36px 0; transition: opacity 250ms var(--ease-entrance); }
-    .tl:hover .row:not(:hover) { opacity: .35; }
-    .row .plate { --step: 26px; aspect-ratio: 3 / 2; outline: 1px solid #535450; background: rgb(255 255 255 / .1); will-change: transform; }
-    .row .copy { will-change: transform; }
-    .row:nth-child(odd) .copy { order: 2; }
-    .row:nth-child(even) .plate { order: 2; }
-    .row .num { font-family: var(--font-display); font-weight: 700; font-size: 36px; line-height: .9; color: var(--accent-on-dark); }
-    .row h3 { font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: clamp(30px, 3vw, 44px); line-height: .95; margin: 18px 0 0; }
-    .row p { margin: 14px 0 22px; max-width: 420px; font-size: 15px; color: var(--foreground-on-dark-muted); }
-
-    /* ── 4 · Catalog (light) ─────────────────────────────────── */
-    .sec { padding: 110px 0; position: relative; }
-    #catalog { background: var(--background); position: relative; z-index: 21; }
-    .search {
-      width: 100%; max-width: 340px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 0;
-      font: inherit; font-size: 14px; background: var(--surface); color: var(--foreground);
-    }
-    .search:focus { outline: 1px solid var(--accent); outline-offset: 0; }
-    .filters { display: flex; flex-wrap: wrap; gap: 6px 22px; margin-bottom: 26px; }
-    .chip { border: 0; background: none; padding: 8px 0; font: inherit; font-size: 14px; font-weight: 500; text-transform: uppercase; line-height: .9; cursor: pointer; color: var(--foreground-muted); transition: color 150ms var(--ease-entrance); }
-    .chip:hover { color: var(--foreground); }
-    .chip[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
-    .chip[aria-pressed="true"]::before { content: "[ "; }
-    .chip[aria-pressed="true"]::after { content: " ]"; }
-    /* Hairlines live on the cells, so an unfinished last row leaves clean ground rather than a grey block. */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-    .product { background: var(--surface); padding: 18px 18px 20px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); display: flex; flex-direction: column; transition: background-color 250ms var(--ease-plate); }
-    .product:hover { background: #FBFCFA; }
-    .product .pimg { margin: -18px -18px 16px; background: #fff; border-bottom: 1px solid var(--line); }
-    .product .pimg img { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; }
-    .product .pb { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: -.02em; line-height: .9; color: var(--raw-gold-500); }
-    .product h4 { margin: 10px 0 0; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: 24px; line-height: .95; color: var(--foreground); }
-    .product .cat { margin-top: 8px; font-size: 12px; font-weight: 500; text-transform: uppercase; line-height: .9; color: var(--accent); }
-    .product .desc { margin: 12px 0 18px; color: rgb(11 18 14 / .65); font-size: 14px; line-height: 1.5; flex: 1; }
-    .add {
-      --chamfer: 8px; border: 0; background: var(--background); color: var(--foreground); cursor: pointer;
-      padding: 13px 12px; font: inherit; font-weight: 500; font-size: 13px; text-transform: uppercase; line-height: .9;
-      clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--chamfer)), calc(100% - var(--chamfer)) 100%, 0 100%);
-      box-shadow: inset 0 0 0 1px var(--line); transition: background-color 250ms var(--ease-plate), color 250ms var(--ease-plate);
-    }
-    .add:hover { background: var(--surface-dark); color: var(--accent-on-dark); }
-    .add.added { background: var(--accent); color: #fff; box-shadow: none; }
-    .empty { grid-column: 1 / -1; color: var(--foreground-muted); padding: 30px 18px; background: var(--surface); margin: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-    .price-note { margin-top: 22px; font-size: 13px; color: var(--foreground-muted); max-width: 820px; }
-
-    /* ── 5 · Services ────────────────────────────────────────── */
-    #services { border-top: 1px solid var(--line); }
-    .services { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
-    .service { padding: 22px 20px 24px; }
-    .service .eyebrow { color: var(--raw-gold-500); }
-    .service h3 { margin: 16px 0 10px; font-family: var(--font-display); font-weight: 700; text-transform: uppercase; font-size: 24px; line-height: .95; }
-    .service p { margin: 0; color: rgb(11 18 14 / .65); font-size: 14px; }
-
-    /* ── 6 · Calculator ──────────────────────────────────────── */
-    #calculator { padding-top: 0; }
-    .calc { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; background: var(--surface-dark); color: var(--foreground-on-dark); padding: 40px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%); }
-    .calc h2 { font-size: clamp(34px, 3.6vw, 52px); margin-top: 16px; }
-    .calc label { display: block; font-size: 12px; font-weight: 500; text-transform: uppercase; line-height: .9; margin: 28px 0 10px; color: var(--foreground-on-dark-muted); }
-    .calc input { width: 100%; padding: 16px 18px; border: 0; border-radius: 0; font: inherit; font-size: 20px; font-weight: 500; background: var(--background); color: var(--foreground); }
-    .calc .terms { font-size: 14px; color: var(--foreground-on-dark-muted); margin: 16px 0 0; max-width: 440px; }
-    .calc-out { padding: 26px 26px 24px; color: var(--foreground-on-dark); --b: var(--accent-on-dark); background-color: rgb(255 255 255 / .04); }
-    .calc-out dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 20px 16px; align-items: center; }
-    .calc-out dt { font-size: 14px; text-transform: uppercase; line-height: .9; }
-    .calc-out dt small { display: block; margin-top: 8px; font-size: 12px; text-transform: none; color: var(--foreground-on-dark-faint); line-height: 1.2; }
-    .calc-out dd { margin: 0; text-align: right; font-family: var(--font-display); font-weight: 500; font-size: 22px; line-height: .9; letter-spacing: -.02em; }
-    .calc-out .big { font-size: clamp(30px, 3vw, 42px); color: var(--accent-on-dark); }
-    .calc-out .fine { font-size: 13px; color: var(--foreground-on-dark-faint); margin: 24px 0 0; }
-
-    /* ── 7 · Sign-off (contact + footer) ─────────────────────── */
-    .signoff { background: var(--accent-on-dark); padding: 16px; position: relative; z-index: 21; }
-    .signoff-panel { position: relative; overflow: hidden; background: var(--surface-dark); color: var(--foreground-on-dark); padding: 96px 0 28px; }
-    .signoff-panel > .wrap { position: relative; z-index: 1; }
-    .signoff h2 { font-size: clamp(52px, 8vw, 128px); max-width: 9em; }
-    .signoff-cols { margin-top: 64px; display: grid; grid-template-columns: 1.2fr 1fr 1fr auto; gap: 32px; align-items: start; }
-    .signoff-cols h3 { margin: 0 0 16px; font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: -.02em; line-height: .9; color: var(--accent-on-dark); }
-    .signoff-cols p { margin: 0 0 8px; font-size: 15px; color: var(--foreground-on-dark-muted); }
-    .signoff-cols a { text-decoration: none; }
-    .signoff-cols a:hover { color: var(--accent-on-dark); }
-    .foot-nav { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-    .foot-nav a { font-family: var(--font-display); font-weight: 500; font-size: 24px; text-transform: uppercase; line-height: .95; color: var(--foreground-on-dark); transition: color 150ms var(--ease-entrance); }
-    .legal { margin-top: 80px; padding-top: 22px; border-top: 1px solid var(--border-on-dark); display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; font-size: 12px; color: var(--foreground-on-dark-faint); }
-    .legal img { height: 64px; width: auto; background: #fff; padding: 6px 10px; }
-    .credits { margin: 0; max-width: 760px; line-height: 1.6; }
-    .credits a { color: inherit; }
-
-    /* ── Quote drawer ────────────────────────────────────────── */
-    .drawer-bg { position: fixed; inset: 0; background: rgb(11 18 14 / .45); display: none; z-index: 70; }
-    .drawer {
-      position: fixed; top: 0; right: 0; height: 100%; width: min(460px, 100%); background: var(--background); z-index: 71;
-      transform: translateX(100%); transition: transform 250ms var(--ease-plate); display: flex; flex-direction: column;
-    }
-    .drawer.open { transform: none; }
-    .drawer-bg.open { display: block; }
-    .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 22px 22px 16px; border-bottom: 1px solid var(--line); }
-    .drawer-head h3 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 28px; text-transform: uppercase; line-height: .95; }
-    .x { border: 0; background: none; font-size: 28px; line-height: 1; cursor: pointer; color: var(--foreground); }
-    .drawer-body { flex: 1; overflow: auto; padding: 8px 22px; }
-    .line { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
-    .line strong { font-family: var(--font-display); font-weight: 500; text-transform: uppercase; font-size: 17px; line-height: 1; }
-    .line small { color: var(--foreground-muted); display: block; margin-top: 4px; }
-    .qty { width: 58px; padding: 8px; border: 1px solid var(--line); font: inherit; background: var(--surface); }
-    .rm { border: 0; background: none; color: #B0492F; cursor: pointer; font: inherit; font-size: 12px; text-transform: uppercase; }
-    .totals { padding: 18px 22px 22px; border-top: 1px solid var(--line); background: var(--surface); }
-    .totals > div { display: flex; justify-content: space-between; margin: 4px 0; font-size: 14px; }
-    .totals .grand { font-family: var(--font-display); font-size: 22px; font-weight: 500; text-transform: uppercase; margin-top: 8px; }
-    .form { display: grid; gap: 8px; margin-top: 14px; }
-    .form input, .form textarea { padding: 11px 12px; border: 1px solid var(--line); border-radius: 0; font: inherit; font-size: 14px; background: var(--background); }
-    .form .cta { width: 100%; margin-top: 4px; }
-
-    /* ── Responsive ──────────────────────────────────────────── */
-    @media (max-width: 1279px) {
-      .mast-nav { display: none; }
-      .burger { display: block; }
-      .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); }
-      .hero-panels { grid-column: 1 / -1; flex-direction: row; }
-      .hero-panels .panel { flex: 1; }
-      .brands { grid-template-columns: repeat(2, 1fr); }
-      .services { grid-template-columns: repeat(2, 1fr); }
-      .signoff-cols { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 1023px) {
-      .hero { padding-top: 88px; }
-      .hero-grid { grid-template-columns: 1fr; gap: 28px; }
-      .hero-photo { aspect-ratio: 16 / 11; max-height: none; }
-      .tabs { gap: 8px; }
-      .tabs button { font-size: 12px; flex-direction: column; gap: 6px; }
-      .hero-foot { grid-template-columns: 1fr; gap: 18px; align-items: start; }
-      .hero-foot .right { justify-content: flex-start; }
-      .brands-sec { padding: 140px 0 72px; }
-      .row { grid-template-columns: 1fr; gap: 22px; padding: 28px 0 28px 36px; }
-      .row:nth-child(odd) .copy, .row:nth-child(even) .plate { order: 0; }
-      .rail { left: 6px; }
-      .calc { grid-template-columns: 1fr; padding: 26px; }
-      .sec { padding: 80px 0; }
-      .tl-sec { padding: 88px 0; }
-    }
-    @media (max-width: 639px) {
-      .brand span { display: none; }
-      .quote-link .ql { display: none; }
-      .hero h1 { font-size: clamp(44px, 13vw, 70px); }
-      .meta li { font-size: 15px; }
-      .hero-panels { flex-direction: column; }
-      .brands { grid-template-columns: 1fr; }
-      .brand-card { min-height: 0; }
-      .services { grid-template-columns: 1fr; gap: 16px; }
-      .signoff { padding: 8px; }
-      .signoff-panel { padding-top: 72px; }
-      .signoff-cols { grid-template-columns: 1fr; gap: 28px; margin-top: 44px; }
-      .legal { margin-top: 48px; }
-      .search { max-width: none; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .js [data-rise], .js .u { opacity: 1 !important; transform: none !important; }
-    }
-  </style>
+  <link rel="stylesheet" href="assets/css/site.css" />
   <script>
     document.documentElement.classList.add("js"); history.scrollRestoration = "manual"; window.scrollTo(0, 0);
     // If the motion script never starts (old browser, blocked CDN), show the page as plain content.
@@ -467,11 +37,11 @@
     <nav class="mast-nav" aria-label="Main">
       <ul>
         <li><a href="#brands" data-scroll>Brands</a></li>
-        <li><a href="#field" data-scroll>In the field</a></li>
         <li><a href="#catalog" data-scroll>Equipment</a></li>
         <li><a href="#services" data-scroll>Services</a></li>
-        <li><a href="#calculator" data-scroll>Payment</a></li>
-        <li><a href="#contact" data-scroll>Contact</a></li>
+        <li><a href="#government" data-scroll>Government</a></li>
+        <li><a href="#about" data-scroll>About</a></li>
+        <li><a href="#branches" data-scroll>Branches</a></li>
       </ul>
     </nav>
     <div class="mast-right">
@@ -488,10 +58,12 @@
   </div>
   <nav aria-label="Mobile">
     <a href="#brands" data-scroll data-close-sheet>Brands</a>
-    <a href="#field" data-scroll data-close-sheet>In the field</a>
     <a href="#catalog" data-scroll data-close-sheet>Equipment</a>
+    <a href="equipment.html">All models</a>
     <a href="#services" data-scroll data-close-sheet>Services</a>
-    <a href="#calculator" data-scroll data-close-sheet>Payment</a>
+    <a href="#government" data-scroll data-close-sheet>Government</a>
+    <a href="#about" data-scroll data-close-sheet>About</a>
+    <a href="#branches" data-scroll data-close-sheet>Branches</a>
     <a href="#contact" data-scroll data-close-sheet>Contact</a>
   </nav>
 </div>
@@ -573,131 +145,118 @@
       <div class="shade" aria-hidden="true"></div>
     </div>
 
-    <!-- 2 · Brands -->
-    <div class="layer pin" data-pin>
-      <div class="layer-inner">
-        <section class="brands-sec on-dark" id="brands" aria-labelledby="brandsTitle">
-          <canvas class="seam" id="seam" aria-hidden="true"></canvas>
-          <div class="wrap">
-            <div class="sec-head">
-              <div>
-                <p class="eyebrow">One supplier, the whole course</p>
-                <h2 class="display" id="brandsTitle" data-split="words" data-stagger="80" style="margin-top:16px">Our brands</h2>
-                <p data-rise>From greens and fairways to bunkers, sprayers and earthworks. Pick a brand to see its lineup.</p>
-              </div>
-            </div>
-            <div class="brands" id="brandGrid"></div>
-          </div>
-        </section>
-      </div>
-      <div class="shade" aria-hidden="true"></div>
-    </div>
-
-    <!-- 3 · Field timeline (last layer: covers, never covered) -->
+    <!-- 2 · Brands (last layer: covers the hero, never covered) -->
     <div class="layer last">
-      <section class="tl-sec on-dark" id="field" aria-labelledby="fieldTitle">
+      <section class="brands-sec on-dark" id="brands" aria-labelledby="brandsTitle">
+        <canvas class="seam" id="seam" aria-hidden="true"></canvas>
         <div class="wrap">
           <div class="sec-head">
             <div>
-              <p class="eyebrow">Equipment in the field</p>
-              <h2 class="display" id="fieldTitle" data-split="words" data-stagger="80" style="margin-top:16px">Built for every corner of the grounds</h2>
+              <p class="eyebrow">One supplier, the whole course</p>
+              <h2 class="display" id="brandsTitle" data-split="words" data-stagger="80" style="margin-top:16px">Our brands</h2>
+              <p data-rise>From greens and fairways to bunkers, sprayers and earthworks. Pick a brand to see its lineup.</p>
             </div>
           </div>
-          <div class="tl" id="timeline">
-            <div class="rail" aria-hidden="true"><div class="thread" id="thread"></div><div class="marker" id="marker"></div></div>
-            <article class="row">
-              <figure class="plate"><img src="assets/photo-iseki-tractor.jpg" alt="ISEKI TG5390 compact tractor towing a water tank" loading="lazy" /></figure>
-              <div class="copy">
-                <div class="num" data-split="letters" data-stagger="70" data-settle>01</div>
-                <h3>ISEKI compact tractors</h3>
-                <p>Towing, spraying and estate work, with the power for loaders and turf implements all year round.</p>
-                <button class="tlink" type="button" data-show-brand="ISEKI">View ISEKI lineup →</button>
-              </div>
-            </article>
-            <article class="row">
-              <figure class="plate"><img src="assets/photo-husqvarna-rider.jpg" alt="Husqvarna R16 front-deck ride-on mower" loading="lazy" /></figure>
-              <div class="copy">
-                <div class="num" data-split="letters" data-stagger="70" data-settle>02</div>
-                <h3>Husqvarna riders</h3>
-                <p>Front-deck mowing for daily grounds upkeep, nimble around trees, beds and buildings.</p>
-                <button class="tlink" type="button" data-show-brand="Husqvarna">View Husqvarna lineup →</button>
-              </div>
-            </article>
-            <article class="row">
-              <figure class="plate"><img src="assets/photo-wacker-neuson-ez26.jpg" alt="Wacker Neuson EZ26 mini excavator" loading="lazy" /></figure>
-              <div class="copy">
-                <div class="num" data-split="letters" data-stagger="70" data-settle>03</div>
-                <h3>Wacker Neuson mini excavators</h3>
-                <p>Drainage, bunker and course construction, in spaces too tight for full-size machines.</p>
-                <button class="tlink" type="button" data-show-brand="Wacker Neuson">View Wacker Neuson lineup →</button>
-              </div>
-            </article>
-          </div>
+          <div class="brands" id="brandGrid"></div>
         </div>
       </section>
     </div>
   </div>
 
-  <!-- 4 · Catalog -->
+  <!-- 3 · Equipment: three models per brand; the full range is on equipment.html -->
   <section class="sec" id="catalog" aria-labelledby="catalogTitle">
     <div class="wrap">
       <div class="sec-head">
         <div>
           <p class="eyebrow">The lineup</p>
           <h2 class="display" id="catalogTitle" data-split="words" data-stagger="80" style="margin-top:16px">Equipment lineup</h2>
-          <p data-rise style="color:rgb(11 18 14 / .65)">Prices shown in Philippine Peso (₱). Add units to your quote and we'll send a formal peso proposal.</p>
+          <p data-rise style="color:rgb(11 18 14 / .65)">Three leading models from each brand. Click a photo for full details and specifications, or add units to your quote.</p>
         </div>
-        <input class="search" id="search" type="search" placeholder="Search model, e.g. GX560" aria-label="Search equipment" />
+        <input class="search" id="search" type="search" placeholder="Search all models, e.g. GX560" aria-label="Search equipment" />
       </div>
       <div class="filters" id="filters" role="group" aria-label="Filter by brand"></div>
-      <div class="grid" id="productGrid"></div>
-      <p class="price-note">All prices are in Philippine Peso (₱), VAT-inclusive, ex-warehouse Manila. Delivery outside Metro Manila, extended warranty and optional accessories are quoted separately in ₱. Prices may change without prior notice; your formal quotation prevails.</p>
+      <div class="grid" id="productGrid" data-limit="3"></div>
+      <div class="see-all"><a class="cta" href="equipment.html"><span>See all <span data-model-count>85</span> models</span> <svg viewBox="0 0 13.7 10.7" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 .35"/></svg></a></div>
     </div>
   </section>
 
-  <!-- 5 · Services -->
+  <!-- 4 · Services -->
   <section class="sec" id="services" aria-labelledby="servicesTitle">
     <div class="wrap">
       <div class="sec-head">
         <div>
           <p class="eyebrow">Backed by SJK-Guahan Inc</p>
           <h2 class="display" id="servicesTitle" data-split="words" data-stagger="80" style="margin-top:16px">More than equipment</h2>
-          <p data-rise style="color:rgb(11 18 14 / .65)">Our service team and parts inventory in Manila keep your fleet working.</p>
+          <p data-rise style="color:rgb(11 18 14 / .65)">See a machine work on your own turf before you buy, then keep your fleet running with our service team and parts inventory in Manila.</p>
         </div>
       </div>
       <div class="services">
-        <div class="bracket service" data-rise><p class="eyebrow">01</p><h3>Delivery &amp; commissioning</h3><p>Nationwide delivery, unit set-up and operator orientation on site.</p></div>
+        <div class="bracket service" data-rise><p class="eyebrow">01</p><h3>On-site demo</h3><p>We bring the machine to your course or grounds so your team can try it on your own turf, slopes and conditions before you decide.</p><button class="tlink" type="button" data-open-demo>Book a demo →</button></div>
         <div class="bracket service" data-rise data-delay="90"><p class="eyebrow">02</p><h3>Parts &amp; reel service</h3><p>Genuine parts, reel grinding and blade sharpening to keep greens tournament-ready.</p></div>
         <div class="bracket service" data-rise data-delay="180"><p class="eyebrow">03</p><h3>Preventive maintenance</h3><p>Scheduled PMS plans for fleets, priced per unit per year in ₱.</p></div>
-        <div class="bracket service" data-rise data-delay="270"><p class="eyebrow">04</p><h3>Government &amp; PhilGEPS</h3><p>Formal peso quotations and documentation for LGU, AFP and agency procurement.</p></div>
       </div>
     </div>
   </section>
 
-  <!-- 6 · Calculator -->
-  <section class="sec" id="calculator" aria-labelledby="calcTitle">
+  <!-- 5 · Government & PhilGEPS -->
+  <section class="sec gov on-dark" id="government" aria-labelledby="govTitle">
+    <div class="wrap gov-grid">
+      <div>
+        <p class="eyebrow">Government &amp; institutional procurement</p>
+        <h2 class="display" id="govTitle" data-split="words" data-stagger="80">Government &amp; PhilGEPS</h2>
+        <p class="lead" data-rise>We supply turf and grounds equipment to public buyers, with formal peso quotations and the documentation procurement needs.</p>
+        <ul class="gov-buyers" data-rise data-delay="90">
+          <li>LGUs</li><li>AFP</li><li>National agencies</li><li>State universities</li><li>Government facilities</li>
+        </ul>
+        <p style="margin-top:34px" data-rise data-delay="180"><a class="cta light" href="mailto:info@sjkguahan.com?subject=Government%20quotation%20request%20(Groundmasters.ph)">Request a government quotation <svg viewBox="0 0 13.7 10.7" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 .35"/></svg></a></p>
+      </div>
+      <ol class="gov-list" data-rise data-delay="120">
+        <li><b>01</b><strong>Formal peso quotations</strong><span>Itemized quotations in Philippine Peso for each unit, accessory and service.</span></li>
+        <li><b>02</b><strong>PhilGEPS procurement</strong><span>We work with agencies procuring through PhilGEPS and the requirements of their bidding.</span></li>
+        <li><b>03</b><strong>Specifications for bid documents</strong><span>Technical specifications and manufacturer brochures for terms of reference and evaluation.</span></li>
+        <li><b>04</b><strong>After-sales support</strong><span>Parts, servicing and operator orientation from our Manila team after turnover.</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 6 · About -->
+  <section class="sec about" id="about" aria-labelledby="aboutTitle">
+    <div class="wrap about-grid">
+      <figure class="plate about-photo" data-rise><img src="assets/about/greenkeeper-oakmont.webp" alt="Greenkeeper with a Jacobsen PGM22 greens mower at sunrise" loading="lazy" /></figure>
+      <div>
+        <p class="eyebrow">About Groundmasters</p>
+        <h2 class="display" id="aboutTitle" data-split="words" data-stagger="80">Grounds care, backed by service</h2>
+        <p class="lead" data-rise>Groundmasters.ph is the turf and grounds equipment line of SJK Guahan Inc. SJK Guahan is a 50/50 joint venture between two groups, from the Philippines and Guam, that began by bringing Club Car golf carts into the country. As we grew into golf courses, we added mowers through a partnership with Jacobsen, and today we bring seven global brands to courses and grounds across the Philippines.</p>
+        <div class="about-pillars" data-rise data-delay="90">
+          <div><h3>Who we serve</h3><p>Golf and country clubs, resorts, sports facilities, universities, LGUs and government agencies.</p></div>
+          <div><h3>What we do</h3><p>Match the right machine to the job, demo it on your turf, and deliver it with a formal peso quotation.</p></div>
+          <div><h3>Why it lasts</h3><p>Service backed by durable, reliable products, with parts and maintenance from our own team.</p></div>
+        </div>
+        <div class="about-stats" data-rise data-delay="180">
+          <div><b>7</b><span>Global brands</span></div>
+          <div><b data-model-count>85</b><span>Models</span></div>
+          <div><b>4</b><span>Branches</span></div>
+        </div>
+        <p class="sister" data-rise data-delay="240">Sister company of <a href="https://sjk-donna.github.io/golfcarts.ph/" target="_blank" rel="noopener">Golfcarts.ph</a>, Club Car golf carts and utility vehicles.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 · Branches: map of the Philippines with the four branches (same as golfcarts.ph); drawn by assets/js/branches.js -->
+  <section class="sec" id="branches" aria-labelledby="branchesTitle">
     <div class="wrap">
-      <div class="calc on-dark" data-rise>
+      <div class="sec-head">
         <div>
-          <p class="eyebrow">Plan your budget</p>
-          <h2 class="display" id="calcTitle">Peso payment calculator</h2>
-          <label for="calcAmount">Equipment amount (₱)</label>
-          <input id="calcAmount" type="text" inputmode="numeric" value="1,000,000" />
-          <p class="terms">Our payment terms: 50% down payment to confirm your order, and the remaining 50% in full upon delivery.</p>
-        </div>
-        <div class="bracket calc-out">
-          <dl>
-            <dt>50% down payment<small>Upon order confirmation</small></dt><dd class="big" id="outDown">₱0</dd>
-            <dt>50% balance<small>Full payment upon delivery</small></dt><dd class="big" id="outBal">₱0</dd>
-            <dt>Total</dt><dd id="outTotal">₱0</dd>
-          </dl>
-          <p class="fine">Amounts are based on the equipment amount entered. Your formal quotation confirms the final total.</p>
+          <p class="eyebrow">Find us</p>
+          <h2 class="display" id="branchesTitle" data-split="words" data-stagger="80" style="margin-top:16px">Four branches</h2>
+          <p data-rise style="color:rgb(11 18 14 / .65)">Sales and service in Manila, Cebu, Laguna and Clark. Choose a branch to find it on the map.</p>
         </div>
       </div>
+      <div id="branchMount"></div>
     </div>
   </section>
 
-  <!-- 7 · Sign-off -->
+  <!-- 8 · Sign-off -->
   <section class="signoff" id="contact" aria-labelledby="contactTitle">
     <div class="signoff-panel on-dark">
       <canvas class="contours" data-contours="dark" aria-hidden="true"></canvas>
@@ -707,22 +266,23 @@
         <div class="signoff-cols">
           <div data-rise>
             <h3>SJK-Guahan Inc &middot; Groundmasters.ph</h3>
-            <p>1877 Paz M Guazon St. cor Pres Quirino Ave.<br />Paco, Manila, Philippines</p>
-            <p><a href="tel:+63277455089">(02) 7-745-50-89</a></p>
+            <p>1877 Honda Cars Manila Building, Paz M. Guazon St. cor Pres. Quirino Ave.<br />Paco, Manila, Philippines</p>
+            <p><a href="tel:+63277455089">(02) 7745-5089</a></p>
             <p><a href="mailto:info@sjkguahan.com">info@sjkguahan.com</a></p>
           </div>
           <div data-rise data-delay="90">
             <h3>Coverage</h3>
-            <p>North Luzon &middot; South Luzon &middot; Visayas &amp; Mindanao</p>
+            <p>Manila &middot; Cebu &middot; Laguna &middot; Clark</p>
             <p>Golf and country clubs, resorts, sports facilities, universities, LGUs, AFP and government agencies.</p>
           </div>
           <div>
             <h3>Explore</h3>
             <ul class="foot-nav">
               <li><a href="#brands" data-scroll data-split="letters" data-stagger="22">Brands</a></li>
-              <li><a href="#catalog" data-scroll data-split="letters" data-stagger="22" data-delay="80">Equipment</a></li>
+              <li><a href="equipment.html" data-split="letters" data-stagger="22" data-delay="80">Equipment</a></li>
               <li><a href="#services" data-scroll data-split="letters" data-stagger="22" data-delay="160">Services</a></li>
-              <li><a href="#calculator" data-scroll data-split="letters" data-stagger="22" data-delay="240">Payment</a></li>
+              <li><a href="#about" data-scroll data-split="letters" data-stagger="22" data-delay="240">About</a></li>
+              <li><a href="#branches" data-scroll data-split="letters" data-stagger="22" data-delay="320">Branches</a></li>
             </ul>
           </div>
           <div data-rise data-delay="180">
@@ -732,10 +292,7 @@
         <div class="legal">
           <img src="assets/gm-logo.png" alt="Groundmasters.ph" />
           <span>&copy; <span id="year"></span> SJK-Guahan Inc. All prices in Philippine Peso (₱).</span>
-          <p class="credits">Photos via Wikimedia Commons, resized:
-            <a href="https://commons.wikimedia.org/wiki/File:Iseki_TG_5390.jpg">ISEKI TG5390</a> by Reise Reise (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>);
-            <a href="https://commons.wikimedia.org/wiki/File:Husqvarna-Rider.jpg">Husqvarna R16</a> by Cryptic-waveform (<a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>);
-            <a href="https://commons.wikimedia.org/wiki/File:Wacker_Neuson_EZ26.jpg">Wacker Neuson EZ26</a> by Bene Riobó (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Product images courtesy of their manufacturers.</p>
+          <p class="credits">Brand logos, product photos and specifications courtesy of their manufacturers. Philippines coastline from Natural Earth (public domain).</p>
         </div>
       </div>
     </div>
@@ -754,273 +311,24 @@
     <div><span>Items to be quoted</span><span id="tTbq">0</span></div>
     <div class="grand"><span>Estimated total</span><span id="tGrand">₱0.00</span></div>
     <form class="form" id="quoteForm">
+      <select name="type" aria-label="Request type">
+        <option value="Quotation">I'd like a quotation</option>
+        <option value="Demo">I'd like an on-site demo</option>
+        <option value="Government quotation">Government / PhilGEPS quotation</option>
+      </select>
       <input name="name" required placeholder="Full name" autocomplete="name" />
       <input name="org" placeholder="Club / company / agency" autocomplete="organization" />
       <input name="email" type="email" required placeholder="Email" autocomplete="email" />
       <input name="phone" placeholder="Mobile number" autocomplete="tel" />
       <textarea name="notes" rows="2" placeholder="Delivery location, timeline, notes"></textarea>
-      <button class="cta" type="submit">Send quote request</button>
+      <button class="cta" type="submit">Send request</button>
     </form>
   </div>
 </aside>
 
-<script>
-  // ---------------------------------------------------------------------
-  // PRODUCTS: [brand, model, category, description]. Cards show the
-  // description; `price` (₱, VAT-inclusive) is only used in the quote drawer
-  // and enquiry email. Leave it null for "price on request".
-  // ---------------------------------------------------------------------
-  const BRANDS = {
-    Jacobsen: { tag: "Mowers", blurb: "Greens, fairway, rough and trim mowers trusted by golf courses worldwide." },
-    Smithco: { tag: "Bunker & spray", blurb: "Sand Star bunker rakes, Spray Star sprayers, Sweep Star sweepers and greens rollers." },
-    Husqvarna: { tag: "Grounds care", blurb: "Hover mowers, lawn mowers, blowers, trimmers and brushcutters for daily upkeep." },
-    Campey: { tag: "Renovation", blurb: "Aerators, topdressers, scarifiers and turf renovation machinery." },
-    ISEKI: { tag: "Tractors", blurb: "Compact tractors and ride-on mowers built for turf and estate work." },
-    "Wacker Neuson": { tag: "Compact equipment", blurb: "Mini excavators, dumpers, rollers and compaction for course construction." },
-    Trimax: { tag: "Large-area mowing", blurb: "Heavy-duty rotary and flail mowers for roughs, parks and roadsides." },
-  };
-
-  const PRODUCTS = [
-    ["Jacobsen", "PGM22", "Walk-behind greens mower", "Precision walk-behind reel mower for tournament-quality greens, with a floating cutting unit that follows contours closely."],
-    ["Jacobsen", "Eclipse2 122F", "Walk-behind greens mower", "Hybrid walk-behind greens mower with an electric reel drive for a quiet, consistent cut and fewer hydraulic leak points."],
-    ["Jacobsen", "Eclipse2 Elite", "Walk-behind greens mower", "Battery-electric walk-behind greens mower with adjustable frequency of clip and zero emissions on the green."],
-    ["Jacobsen", "Greens King IV Plus", "Riding greens mower", "Proven triplex riding greens mower that delivers a fast, even cut across large putting surfaces."],
-    ["Jacobsen", "GP400", "Riding greens mower", "Riding greens mower built for clean finishes, low ground pressure and operator comfort on daily cuts."],
-    ["Jacobsen", "SLF530", "Lightweight fairway mower", "Lightweight five-reel fairway mower that reduces compaction while delivering a fine, striped finish."],
-    ["Jacobsen", "LF550", "Fairway mower", "Five-reel fairway mower with a wide cutting width for high productivity on large fairways."],
-    ["Jacobsen", "LF570", "Fairway mower", "Heavy-duty five-reel fairway mower designed for demanding conditions and long hours on big courses."],
-    ["Jacobsen", "AR321", "Rotary rough mower", "Compact rotary mower with three decks for roughs, surrounds and parks, nimble around trees and slopes."],
-    ["Jacobsen", "AR331", "Rotary rough mower", "Three-deck rotary mower with all-wheel drive for consistent cutting on uneven or sloping terrain."],
-    ["Jacobsen", "AR530", "Rotary rough mower", "Five-deck rotary mower for wide roughs and large open areas, combining cutting width with a quality finish."],
-    ["Jacobsen", "AR730", "Rotary rough mower", "Wide-area rotary mower with seven decks for maximum productivity on expansive roughs and grounds."],
-    ["Jacobsen", "TR320", "Trim & surrounds mower", "Triplex reel mower for tees, approaches and surrounds, balancing a fine cut with easy manoeuvrability."],
-    ["Jacobsen", "TR330", "Trim & surrounds mower", "All-wheel-drive triplex reel mower for tees, surrounds and slopes where traction matters."],
-    ["Smithco", "Sand Star I", "Bunker rake", "Compact bunker rake that grooms sand traps quickly and evenly for a smooth, playable finish."],
-    ["Smithco", "Sand Star III", "Bunker rake", "Three-wheel bunker rake with strong traction for grooming bunkers and infields in one pass."],
-    ["Smithco", "Sweep Star 48", "Turf sweeper", "Compact turf sweeper for collecting cores, clippings, thatch and leaves from greens and grounds."],
-    ["Smithco", "Sweep Star 60", "Turf sweeper", "Tow-behind turf sweeper with a wide sweep for fast clean-up after aeration and verticutting."],
-    ["Smithco", "Sweep Star V-62", "Turf sweeper", "Sweeper-vac combining brush sweeping and vacuum pickup for leaves, debris and aeration cores."],
-    ["Smithco", "Spray Star 1100", "Turf sprayer", "Compact dedicated turf sprayer for greens and tees, accurate and easy to manoeuvre in tight areas."],
-    ["Smithco", "Spray Star 1200", "Turf sprayer", "Mid-size dedicated turf sprayer with consistent application rates for fairways and sports fields."],
-    ["Smithco", "Spray Star 1300", "Turf sprayer", "Large-capacity dedicated turf sprayer for efficient, precise coverage of big areas."],
-    ["Smithco", "Tournament Ultra Lite 7576", "Greens roller", "Lightweight greens roller that smooths and firms putting surfaces to boost green speed without heavy compaction."],
-    ["Smithco", "Tournament XL 7000", "Greens roller", "Wide greens roller for fast, even rolling of large greens to increase speed and consistency."],
-    ["Smithco", "AER-8", "Aerator", "Tow-behind turf aerator that relieves compaction and improves air, water and nutrient movement into the root zone."],
-    ["Husqvarna", "GX560", "Hover mower", "Hover mower that floats on a cushion of air, ideal for steep banks, slopes and hard-to-reach areas."],
-    ["Husqvarna", "LC353", "Lawn mower", "Self-propelled petrol lawn mower with variable speed for efficient, comfortable mowing of medium lawns."],
-    ["Husqvarna", "LC356", "Lawn mower", "Wide-deck self-propelled petrol lawn mower for faster coverage of larger lawns."],
-    ["Husqvarna", "125B", "Handheld blower", "Lightweight handheld petrol blower for quickly clearing leaves, clippings and debris from paths and hardscapes."],
-    ["Husqvarna", "350BT", "Backpack blower", "Powerful backpack blower for clearing large areas, with a harness that keeps the weight comfortable for long sessions."],
-    ["Husqvarna", "321S15", "Backpack sprayer", "Petrol-powered 15 L backpack sprayer for applying fertilisers and plant-care products across turf and gardens."],
-    ["Husqvarna", "320SM", "Manual sprayer", "Manual pump sprayer for spot treatments and small-area application in gardens and landscaped areas."],
-    ["Husqvarna", "120 Mark II", "Chainsaw", "Easy-to-start petrol chainsaw for pruning, firewood and light tree work around the grounds."],
-    ["Husqvarna", "140 Mark II", "Chainsaw", "All-round petrol chainsaw with extra power for felling small trees and storm clean-up."],
-    ["Husqvarna", "143R-II", "Brushcutter", "Robust brushcutter for clearing long grass, weeds and light brush along edges and rough areas."],
-    ["Husqvarna", "321R", "Brushcutter", "Professional brushcutter with a powerful engine for demanding grass and scrub clearing."],
-    ["Husqvarna", "TS 342", "Lawn tractor", "Garden tractor with a wide cutting deck for comfortable, efficient mowing of large lawns and estates."],
-    ["Husqvarna", "R216", "Rider mower", "Articulated front-deck rider with tight turning and excellent visibility for mowing around obstacles."],
-    ["Campey", "Air2G2", "Air injection aerator", "Air-injection aerator that fractures compacted soil below the surface without disrupting play."],
-    ["Campey", "Koro FTM 1.2", "Field top maker", "Field Top Maker that removes thatch, organic matter or the full surface layer in one pass for renovation."],
-    ["Campey", "Verti-Drain 7316", "Deep tine aerator", "Tractor-mounted deep-tine aerator that relieves compaction and improves drainage on greens and sports fields."],
-    ["Campey", "Verti-Drain 7416", "Deep tine aerator", "Wider deep-tine aerator for faster decompaction of fairways, sports pitches and large turf areas."],
-    ["Campey", "Shockwave 210", "Linear decompactor", "Linear decompactor that fractures compacted soil with minimal surface disruption, so play can resume immediately."],
-    ["Campey", "Shockwave 220", "Linear decompactor", "Wider-format linear decompactor for quick, low-disruption decompaction of large turf areas."],
-    ["Campey", "BM50-1600", "Overseeder / brush", "Tractor-mounted verticutter for removing thatch and lateral growth to keep turf dense and healthy."],
-    ["Campey", "BM50-1800", "Overseeder / brush", "Wider verticutter for faster thatch removal and surface renovation on larger areas."],
-    ["Campey", "Rotoblast", "Renovation machine", "Renovation machine that clears debris and surface material, preparing turf for overseeding and topdressing."],
-    ["Campey", "Rotoknife", "Slitter", "Slitter that cuts deep slits to relieve compaction and improve drainage with little surface disturbance."],
-    ["Campey", "Rhea Scarifier", "Scarifier", "Scarifier for cutting out thatch and moss to open up the sward and stimulate healthy growth."],
-    ["Campey", "Sandcat", "Sand spreader", "Sand spreader for accurate, even topdressing and sand application across turf surfaces."],
-    ["Campey", "Rotosweep", "Sweeper / collector", "Sweeper-collector that picks up cores, thatch, leaves and debris after renovation work."],
-    ["Campey", "Root Pruner", "Root pruner", "Cuts tree roots along turf edges to stop them competing with grass for water and nutrients."],
-    ["Campey", "Topdrain 1000", "Drainage machine", "Drainage machine that installs sand-filled slits to move surface water off saturated turf quickly."],
-    ["Campey", "Dakota 310", "Topdresser", "Compact topdresser for precise, consistent material application on greens and tees."],
-    ["Campey", "Dakota 410", "Topdresser", "Turf Tender topdresser and material handler for spreading sand and compost over larger areas."],
-    ["Campey", "Dakota 440", "Topdresser", "High-capacity Turf Tender topdresser for fast, even spreading on fairways and sports fields."],
-    ["Campey", "Dakota Turf Trailer", "Turf trailer", "Heavy-duty turf trailer for hauling sand, soil and materials with low ground pressure on turf."],
-    ["Campey", "Aeraseeder", "Seeder", "Overseeder that places seed directly into the soil for quick, even germination and turf recovery."],
-    ["Campey", "Line Marker", "Line marker", "Line marker for crisp, accurate pitch and field markings with efficient paint use."],
-    ["ISEKI", "NT542", "Compact tractor", "Compact tractor for towing, mowing and loader work on golf courses, estates and parks."],
-    ["ISEKI", "NT554", "Compact tractor", "Versatile compact tractor with extra power for heavier implements and all-season grounds work."],
-    ["ISEKI", "SXG324", "Ride-on mower", "Ride-on mower with high-lift collection for a clean finish on lawns, estates and amenity areas."],
-    ["ISEKI", "SF237", "Front mower", "Front-mount mower with excellent visibility and manoeuvrability for parks, schools and grounds."],
-    ["ISEKI", "SF551", "Front mower", "Powerful front-mount mower for large-area cutting in parks, municipalities and sports grounds."],
-    ["ISEKI", "SRA 800", "Ride-on mower", "Compact ride-on mower for long grass and rough areas, built to handle tough conditions."],
-    ["Wacker Neuson", "ET08", "Mini excavator", "Micro excavator that fits through narrow access points for trenching, irrigation and landscaping work."],
-    ["Wacker Neuson", "ET66", "Compact excavator", "Compact excavator with strong digging performance for drainage, bunker construction and earthworks."],
-    ["Wacker Neuson", "ET75", "Compact excavator", "Robust compact excavator for heavier earthmoving and site preparation on course construction projects."],
-    ["Wacker Neuson", "EZ17", "Zero-tail mini excavator", "Zero-tail mini excavator that works close to walls and obstacles without the rear swinging out."],
-    ["Wacker Neuson", "EZ20", "Zero-tail mini excavator", "Zero-tail mini excavator for confined-space digging, trenching and landscaping."],
-    ["Wacker Neuson", "EZ28", "Zero-tail mini excavator", "Zero-tail mini excavator combining a compact footprint with the power for bigger digging jobs."],
-    ["Wacker Neuson", "DT10", "Track dumper", "Compact track dumper for moving sand, soil and gravel across soft ground with low ground pressure."],
-    ["Wacker Neuson", "DT15", "Track dumper", "Track dumper with higher payload for efficient material transport on construction and renovation sites."],
-    ["Wacker Neuson", "DW30", "Wheel dumper", "Wheel dumper with a high-tip skip for fast, safe transport and unloading of materials on site."],
-    ["Wacker Neuson", "RD7", "Ride-on roller", "Ride-on roller for compacting paths, cart tracks and base layers with a smooth finish."],
-    ["Wacker Neuson", "BS60", "Rammer", "Vibratory rammer for compacting soil in trenches and confined areas around pipes and foundations."],
-    ["Wacker Neuson", "Reversible Vibratory Plate", "Plate compactor", "Reversible plate compactor for compacting granular soils and base layers, forward and backward."],
-    ["Wacker Neuson", "PT3A", "Trash pump", "Trash pump for dewatering bunkers, ponds and flooded areas, handling water with solids and debris."],
-    ["Wacker Neuson", "PT6YT", "Trash pump", "Trailer-mounted high-capacity trash pump for large-scale dewatering and flood response."],
-    ["Trimax", "Pegasus S5", "Rotary mower", "Wide-area rotary mower with folding wings for fast, high-quality cutting on large open areas."],
-    ["Trimax", "Procut S5", "Rotary mower", "Rear-mounted rotary mower that delivers a fine, even finish on sports fields and amenity turf."],
-    ["Trimax", "Striker", "Flail mower", "Heavy-duty rotary mower for long grass, roadsides and rough areas where durability counts."],
-    ["Trimax", "Snake S3", "Wide-area mower", "Wide-area rotary mower with flexible decks that follow ground contours for a scalp-free cut."],
-    ["Trimax", "Warlord S3", "Flail mower", "Heavy-duty flail mower for long grass, scrub and rough terrain on roadsides and parklands."],
-    ["Trimax", "Ezeemow", "Rotary mower", "Compact flail mower for small tractors, ideal for rough grass, orchards and lifestyle blocks."],
-  ].map(([brand, model, category, desc], i) => ({
-    id: i, brand, model, category, desc, price: null,
-    // Product photo from the manufacturer's site, named after the model (e.g. "Sand Star I" -> sand-star-i.webp)
-    img: `assets/products/${model.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.webp`,
-  }));
-
-  const peso = (n) => "₱" + Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const pesoWhole = (n) => "₱" + Math.round(Number(n) || 0).toLocaleString("en-PH");
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-
-  // Quote list survives a reload on this device only.
-  let quote = {};
-  try { quote = JSON.parse(localStorage.getItem("gm-quote") || "{}"); } catch (e) { quote = {}; }
-  const saveQuote = () => { try { localStorage.setItem("gm-quote", JSON.stringify(quote)); } catch (e) {} };
-
-  let activeBrand = "All";
-  let query = "";
-
-  document.getElementById("modelCount").textContent = PRODUCTS.length;
-  document.getElementById("year").textContent = new Date().getFullYear();
-
-  // Scrolls to a section. Set by the motion script once smooth scrolling is up.
-  let scrollToTarget = (el) => el.scrollIntoView();
-
-  // Brands
-  document.getElementById("brandGrid").innerHTML = Object.entries(BRANDS).map(([name, b]) => {
-    const n = PRODUCTS.filter((p) => p.brand === name).length;
-    return `<button class="brand-card" type="button" data-brand="${esc(name)}">
-      <span class="tag">${esc(b.tag)}</span><h3>${esc(name)}</h3><p>${esc(b.blurb)}</p>
-      <span class="n">${n} models <span>&rarr;</span></span></button>`;
-  }).join("") + `<div class="brand-card coverage"><span class="tag">Coverage</span><h3>Luzon &amp; VisMin</h3><p>Sales, delivery and service for clubs, resorts, LGUs and agencies nationwide.</p></div>`;
-
-  // Opens the lineup on one brand, or on one model when `model` is given (the hero hotspot).
-  function showBrand(name, model = "") {
-    activeBrand = name;
-    query = model.toLowerCase();
-    document.getElementById("search").value = model;
-    renderFilters(); renderProducts();
-    scrollToTarget(document.getElementById("catalog"));
-  }
-  window.showBrand = showBrand;
-  document.getElementById("brandGrid").addEventListener("click", (e) => {
-    const card = e.target.closest("[data-brand]");
-    if (card) showBrand(card.dataset.brand);
-  });
-  document.querySelectorAll("[data-show-brand]").forEach((b) => b.addEventListener("click", () => showBrand(b.dataset.showBrand)));
-
-  // Filters
-  function renderFilters() {
-    const names = ["All", ...Object.keys(BRANDS)];
-    document.getElementById("filters").innerHTML = names.map((n) =>
-      `<button class="chip" type="button" data-f="${esc(n)}" aria-pressed="${n === activeBrand}">${esc(n)}</button>`).join("");
-  }
-  document.getElementById("filters").addEventListener("click", (e) => {
-    const c = e.target.closest("[data-f]");
-    if (!c) return;
-    activeBrand = c.dataset.f; renderFilters(); renderProducts();
-  });
-  document.getElementById("search").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); renderProducts(); });
-
-  // Products
-  function renderProducts() {
-    const list = PRODUCTS.filter((p) =>
-      (activeBrand === "All" || p.brand === activeBrand) &&
-      (!query || `${p.brand} ${p.model} ${p.category} ${p.desc}`.toLowerCase().includes(query)));
-    document.getElementById("productGrid").innerHTML = list.length ? list.map((p) => {
-      const inQ = quote[p.id];
-      return `<article class="product">
-        <div class="pimg"><img src="${esc(p.img)}" alt="${esc(p.brand)} ${esc(p.model)}" loading="lazy" onerror="this.parentNode.remove()" /></div>
-        <span class="pb">${esc(p.brand)}</span>
-        <h4>${esc(p.model)}</h4>
-        <span class="cat">${esc(p.category)}</span>
-        <p class="desc">${esc(p.desc)}</p>
-        <button class="add ${inQ ? "added" : ""}" type="button" data-add="${p.id}">${inQ ? "✓ In quote" : "Add to quote"}</button>
-      </article>`;
-    }).join("") : `<p class="empty">No equipment matches "${esc(query)}".</p>`;
-  }
-  document.getElementById("productGrid").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-add]");
-    if (!b) return;
-    const id = b.dataset.add;
-    if (quote[id]) delete quote[id]; else quote[id] = 1;
-    saveQuote(); renderProducts(); renderQuote();
-  });
-
-  // Quote drawer
-  const drawer = document.getElementById("drawer");
-  const drawerBg = document.getElementById("drawerBg");
-  const openDrawer = () => { drawer.classList.add("open"); drawerBg.classList.add("open"); };
-  const closeDrawer = () => { drawer.classList.remove("open"); drawerBg.classList.remove("open"); };
-  document.querySelectorAll("[data-open-quote]").forEach((b) => b.addEventListener("click", openDrawer));
-  document.getElementById("closeDrawer").addEventListener("click", closeDrawer);
-  drawerBg.addEventListener("click", closeDrawer);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeDrawer(); });
-
-  function quoteItems() {
-    return Object.entries(quote).map(([id, qty]) => ({ p: PRODUCTS[id], qty })).filter((x) => x.p);
-  }
-  function renderQuote() {
-    const items = quoteItems();
-    document.getElementById("quoteCount").textContent = items.reduce((s, x) => s + x.qty, 0);
-    document.getElementById("quoteLines").innerHTML = items.length ? items.map(({ p, qty }) => `
-      <div class="line">
-        <div><strong>${esc(p.brand)} ${esc(p.model)}</strong><small>${p.price != null ? peso(p.price) + " each" : "₱ price on request"}</small></div>
-        <input class="qty" type="number" min="1" value="${qty}" data-qty="${p.id}" aria-label="Quantity" />
-        <button class="rm" type="button" data-rm="${p.id}">Remove</button>
-      </div>`).join("") : `<p class="empty" style="padding:24px 0;background:none">Your quote is empty. Add equipment from the lineup.</p>`;
-    const sub = items.reduce((s, x) => s + (x.p.price || 0) * x.qty, 0);
-    const tbq = items.filter((x) => x.p.price == null).reduce((s, x) => s + x.qty, 0);
-    document.getElementById("tSub").textContent = peso(sub);
-    document.getElementById("tTbq").textContent = tbq;
-    document.getElementById("tGrand").textContent = tbq ? `${peso(sub)} + TBQ` : peso(sub);
-  }
-  document.getElementById("quoteLines").addEventListener("input", (e) => {
-    const id = e.target.dataset.qty;
-    if (id == null) return;
-    quote[id] = Math.max(1, parseInt(e.target.value, 10) || 1);
-    saveQuote(); renderQuote();
-  });
-  document.getElementById("quoteLines").addEventListener("click", (e) => {
-    const id = e.target.dataset.rm;
-    if (id == null) return;
-    delete quote[id]; saveQuote(); renderQuote(); renderProducts();
-  });
-  document.getElementById("quoteForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    const items = quoteItems();
-    const lines = items.map(({ p, qty }) => `- ${qty} x ${p.brand} ${p.model} (${p.price != null ? peso(p.price) + " each" : "price on request"})`);
-    const body = [
-      `Name: ${f.get("name")}`, `Organization: ${f.get("org")}`, `Email: ${f.get("email")}`, `Mobile: ${f.get("phone")}`, "",
-      "Equipment (all amounts in Philippine Peso):", ...(lines.length ? lines : ["- (none selected)"]), "",
-      `Estimated total: ${document.getElementById("tGrand").textContent}`, "", `Notes: ${f.get("notes")}`,
-    ].join("\n");
-    location.href = `mailto:info@sjkguahan.com?subject=${encodeURIComponent("Groundmasters.ph quote request")}&body=${encodeURIComponent(body)}`;
-  });
-
-  // Payment calculator
-  const calcAmount = document.getElementById("calcAmount");
-  function calc() {
-    const amt = parseFloat(calcAmount.value.replace(/[^\d.]/g, "")) || 0;
-    // Terms: 50% down on order, remaining 50% in full upon delivery
-    const down = amt * 0.5;
-    document.getElementById("outDown").textContent = pesoWhole(down);
-    document.getElementById("outBal").textContent = pesoWhole(amt - down);
-    document.getElementById("outTotal").textContent = pesoWhole(amt);
-  }
-  calcAmount.addEventListener("input", calc);
-  calcAmount.addEventListener("blur", () => {
-    const n = parseFloat(calcAmount.value.replace(/[^\d.]/g, "")) || 0;
-    calcAmount.value = Math.round(n).toLocaleString("en-PH");
-  });
-
-  renderFilters(); renderProducts(); renderQuote(); calc();
-</script>
+<script src="assets/js/product-details.js"></script>
+<script src="assets/js/catalog.js"></script>
+<script src="assets/js/branches.js"></script>
 
 <script type="module">
   // =====================================================================
@@ -1150,6 +458,7 @@
   if (!reduced) {
     import("https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.mjs").then(({ default: Lenis }) => {
       lenis = new Lenis({ smoothWheel: true });
+      window.lenis = lenis;   // the product popup pauses it while open
       subscribe((t) => lenis.raf(t));
       if (veilUp || document.documentElement.classList.contains("locked")) lenis.stop();
     }).catch(() => {});
@@ -1338,29 +647,6 @@
     };
     if (reduced) { ctx.clearRect(0, 0, w, h); } else whileVisible(seam, draw, () => 10);
   }
-
-  // ── Timeline: progress thread, turning marker, parallax layers ──
-  const tl = document.getElementById("timeline");
-  const thread = document.getElementById("thread"), marker = document.getElementById("marker");
-  const rows = [...tl.querySelectorAll(".row")];
-  const tlTick = () => {
-    const bb = tl.getBoundingClientRect(), vh = innerHeight;
-    // center_bottom → center_top style scrub: start when the top crosses mid-screen, end when the bottom does.
-    const start = bb.top - vh / 2, length = bb.height;
-    const p = clamp(-start / length, 0, 1);
-    thread.style.transform = `scaleY(${p})`;
-    marker.style.top = `calc(${p * 100}% - 6px)`;
-    marker.style.transform = `rotate(${p * 450}deg)`;
-    if (matchMedia("(min-width: 1024px)").matches) {
-      for (const row of rows) {
-        const r = row.getBoundingClientRect();
-        const off = (r.top + r.height / 2 - vh / 2) / vh;
-        row.querySelector(".plate").style.transform = `translateY(${off * -28}px)`;
-        row.querySelector(".copy").style.transform = `translateY(${off * 18}px)`;
-      }
-    }
-  };
-  if (reduced) tlTick(); else whileVisible(tl, tlTick, () => 10);
 
   // ── Hero showcase: four scenes, wiped in from the foot; tabs, swipe, arrow keys and autoplay ──
   // hx/hy: where the machine sits in the photo (0–1 of the image), for the hotspot. w/h: the image's own size.
