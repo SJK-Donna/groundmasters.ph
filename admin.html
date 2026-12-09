@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Requests · Groundmasters.ph admin</title>
+  <link rel="icon" href="assets/gm-mark.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/site.css" />
+  <style>
+    body { background: var(--background); }
+    .adm { max-width: 1200px; margin: 0 auto; padding: 28px 16px 80px; }
+    .adm-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+    .adm-top img { height: 30px; }
+    .adm-top .who { font-size: 13px; color: var(--foreground-muted); display: flex; gap: 14px; align-items: center; }
+    .adm h1 { font-family: var(--font-display); text-transform: uppercase; font-size: clamp(28px, 5vw, 44px); margin: 28px 0 6px; line-height: 1; }
+    .adm .sub { color: var(--foreground-muted); margin: 0 0 22px; font-size: 14px; }
+    .login { max-width: 380px; margin: 60px auto; background: var(--surface); border: 1px solid var(--line); padding: 28px; }
+    .login h1 { margin-top: 0; }
+    .adm input, .adm select, .adm textarea { padding: 10px 12px; border: 1px solid var(--line); border-radius: 0; font: inherit; font-size: 14px; background: var(--surface); color: var(--foreground); }
+    .login form { display: grid; gap: 10px; }
+    .msg { font-size: 13px; color: #a33; min-height: 1em; margin: 0; }
+    .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tools input { flex: 1 1 220px; }
+    .counts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+    .counts button { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; color: var(--foreground); }
+    .counts button[aria-pressed="true"] { background: var(--foreground); color: var(--surface); border-color: var(--foreground); }
+    .rq { background: var(--surface); border: 1px solid var(--line); margin-bottom: -1px; }
+    .rq summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 110px 1fr 150px 110px 100px; gap: 14px; align-items: center; padding: 14px 16px; font-size: 14px; }
+    .rq summary::-webkit-details-marker { display: none; }
+    .rq summary:hover { background: var(--raw-ice-50); }
+    .rq .ref { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+    .rq .nm strong { display: block; }
+    .rq .nm small, .rq .dt { color: var(--foreground-muted); font-size: 12px; }
+    .pill { display: inline-block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; padding: 3px 8px; border: 1px solid var(--line); }
+    .pill.New { background: var(--raw-gold-100); border-color: var(--raw-gold-500); }
+    .pill.Sold { background: var(--raw-green-600); color: #fff; border-color: var(--raw-green-600); }
+    .pill.Lost { color: var(--foreground-muted); }
+    .rq-body { padding: 4px 16px 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; font-size: 14px; border-top: 1px solid var(--line); }
+    .rq-body h4 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--foreground-muted); margin: 14px 0 6px; font-weight: 500; }
+    .rq-body p, .rq-body ul { margin: 0; }
+    .rq-body ul { padding-left: 18px; }
+    .rq-body a { color: var(--raw-green-600); }
+    .rq-body .status-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .rq-body .notes { white-space: pre-wrap; }
+    .empty-list { padding: 40px 16px; text-align: center; color: var(--foreground-muted); background: var(--surface); border: 1px solid var(--line); }
+    .btn { font: inherit; font-size: 13px; padding: 9px 14px; border: 1px solid var(--foreground); background: var(--foreground); color: var(--surface); cursor: pointer; text-transform: uppercase; letter-spacing: .03em; }
+    .btn.ghost { background: transparent; color: var(--foreground); }
+    .btn.danger { background: transparent; color: #a33; border-color: #a33; }
+    @media (max-width: 760px) {
+      .rq summary { grid-template-columns: 1fr auto; }
+      .rq summary .ref, .rq summary .dt { display: none; }
+      .rq summary .tp { grid-column: 1; }
+      .rq-body { grid-template-columns: 1fr; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="adm">
+  <header class="adm-top">
+    <a href="index.html"><img src="assets/gm-logo.png" alt="Groundmasters.ph" /></a>
+    <div class="who" id="who" hidden><span id="whoEmail"></span><button class="btn ghost" type="button" id="signOut">Sign out</button></div>
+  </header>
+
+  <section class="login" id="login" hidden>
+    <h1>Staff sign-in</h1>
+    <p class="sub">Use your Groundmasters staff email and password.</p>
+    <form id="loginForm">
+      <input name="email" type="email" required placeholder="Email" autocomplete="username" />
+      <input name="password" type="password" required placeholder="Password" autocomplete="current-password" />
+      <button class="btn" type="submit">Sign in</button>
+      <p class="msg" id="loginMsg"></p>
+    </form>
+  </section>
+
+  <section id="app" hidden>
+    <h1>Quotations &amp; inquiries</h1>
+    <p class="sub" id="summary">Loading…</p>
+    <div class="counts" id="typeFilter"></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search name, email, organization, model, reference" />
+      <select id="statusFilter" aria-label="Status"><option value="">All statuses</option></select>
+      <button class="btn ghost" type="button" id="refresh">Refresh</button>
+      <button class="btn ghost" type="button" id="csv">Export CSV</button>
+    </div>
+    <div id="list"></div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/js/db.js"></script>
+<script>
+// Staff view of the requests saved by the site's quote drawer (supabase/groundmasters.sql). The database decides
+// who may read, change or delete: this page only hides what a role can't use.
+const sb = window.gmDB;
+const STATUSES = ["New", "Contacted", "Quoted", "Sold", "Lost"];
+const TYPES = ["Quotation", "Demo", "Government quotation", "Inquiry"];
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const when = (iso) => new Date(iso).toLocaleString("en-PH", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+let rows = [], role = null, typeFilter = "";
+
+STATUSES.forEach((s) => $("statusFilter").insertAdjacentHTML("beforeend", `<option>${s}</option>`));
+
+async function start() {
+  if (!sb) { $("login").hidden = false; $("loginMsg").textContent = "The database key is not set yet (assets/js/db.js), or this page was opened from a file."; return; }
+  const { data } = await sb.auth.getSession();
+  data.session ? signedIn(data.session.user) : ($("login").hidden = false);
+}
+
+async function signedIn(user) {
+  const { data: r } = await sb.rpc("staff_role");
+  role = r;
+  if (!role) {
+    await sb.auth.signOut();
+    $("login").hidden = false; $("app").hidden = true; $("who").hidden = true;
+    $("loginMsg").textContent = "This account isn't on staff.";
+    return;
+  }
+  $("login").hidden = true; $("app").hidden = false; $("who").hidden = false;
+  $("whoEmail").textContent = `${user.email} · ${role}`;
+  load();
+}
+
+$("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.target, msg = $("loginMsg");
+  msg.textContent = "";
+  const { data, error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
+  if (error) { msg.textContent = /invalid login/i.test(error.message) ? "That email and password don't match." : error.message; return; }
+  signedIn(data.user);
+});
+$("signOut").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
+
+async function load() {
+  $("summary").textContent = "Loading…";
+  const { data, error } = await sb.from("gm_inquiries").select("*").order("created_at", { ascending: false }).limit(1000);
+  if (error) {
+    $("summary").textContent = /does not exist|could not find the table/i.test(error.message)
+      ? "The requests table isn't set up yet: run supabase/groundmasters.sql in Supabase's SQL Editor."
+      : `Couldn't load requests: ${error.message}`;
+    return;
+  }
+  rows = data; render();
+}
+
+function shown() {
+  const q = $("q").value.trim().toLowerCase(), st = $("statusFilter").value;
+  return rows.filter((r) => (!typeFilter || r.type === typeFilter) && (!st || r.status === st) &&
+    (!q || [r.reference, r.name, r.email, r.organization, r.phone, r.notes, ...(r.items || []).map((i) => `${i.brand} ${i.model}`)].join(" ").toLowerCase().includes(q)));
+}
+
+function render() {
+  const fresh = rows.filter((r) => r.status === "New").length;
+  $("summary").textContent = `${rows.length} request${rows.length === 1 ? "" : "s"} · ${fresh} new`;
+  $("typeFilter").innerHTML = ["", ...TYPES].map((t) => {
+    const n = t ? rows.filter((r) => r.type === t).length : rows.length;
+    return `<button type="button" data-type="${esc(t)}" aria-pressed="${t === typeFilter}">${t || "All"} (${n})</button>`;
+  }).join("");
+  const list = shown();
+  const canEdit = role === "master" || role === "sales";
+  $("list").innerHTML = list.length ? list.map((r) => `
+    <details class="rq" data-id="${r.id}">
+      <summary>
+        <span class="ref">${esc(r.reference)}</span>
+        <span class="nm"><strong>${esc(r.name)}</strong><small>${esc(r.organization || r.email)}</small></span>
+        <span class="tp">${esc(r.type)}</span>
+        <span><span class="pill ${esc(r.status)}">${esc(r.status)}</span></span>
+        <span class="dt">${when(r.created_at)}</span>
+      </summary>
+      <div class="rq-body">
+        <div>
+          <h4>Contact</h4>
+          <p>${esc(r.name)}${r.organization ? `, ${esc(r.organization)}` : ""}<br>
+            <a href="mailto:${esc(r.email)}?subject=${encodeURIComponent(`Your Groundmasters.ph request ${r.reference}`)}">${esc(r.email)}</a>${r.phone ? `<br><a href="tel:${esc(r.phone.replace(/[^\d+]/g, ""))}">${esc(r.phone)}</a>` : ""}</p>
+          <h4>Equipment</h4>
+          ${(r.items || []).length ? `<ul>${r.items.map((i) => `<li>${esc(i.qty)} × ${esc(i.brand)} ${esc(i.model)} <small>(${esc(i.category)})</small></li>`).join("")}</ul>` : "<p>None selected</p>"}
+          <h4>Notes</h4><p class="notes">${esc(r.notes) || "—"}</p>
+        </div>
+        <div>
+          <h4>Request</h4>
+          <p>${esc(r.type)} · ${esc(r.reference)}<br>Sent ${when(r.created_at)} from ${esc(r.source || "the website")}</p>
+          <h4>Status</h4>
+          <div class="status-row">
+            ${canEdit ? `<select data-status="${r.id}" aria-label="Status">${STATUSES.map((s) => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select>` : `<span class="pill ${esc(r.status)}">${esc(r.status)}</span>`}
+            ${role === "master" ? `<button class="btn danger" type="button" data-del="${r.id}">Delete</button>` : ""}
+          </div>
+          ${r.status_by ? `<p style="margin-top:8px;font-size:12px;color:var(--foreground-muted)">Last changed by ${esc(r.status_by)}, ${when(r.status_at)}</p>` : ""}
+        </div>
+      </div>
+    </details>`).join("") : `<p class="empty-list">No requests${rows.length ? " match these filters" : " yet"}.</p>`;
+}
+
+$("typeFilter").addEventListener("click", (e) => { const b = e.target.closest("[data-type]"); if (b) { typeFilter = b.dataset.type; render(); } });
+$("q").addEventListener("input", render);
+$("statusFilter").addEventListener("change", render);
+$("refresh").addEventListener("click", load);
+
+$("list").addEventListener("change", async (e) => {
+  const id = e.target.dataset.status;
+  if (!id) return;
+  const { data, error } = await sb.from("gm_inquiries").update({ status: e.target.value }).eq("id", id).select().single();
+  if (error) { alert(`Status not saved: ${error.message}`); return load(); }
+  Object.assign(rows.find((r) => r.id == id), data);
+  const open = [...document.querySelectorAll(".rq[open]")].map((d) => d.dataset.id);
+  render();
+  open.forEach((o) => { const d = document.querySelector(`.rq[data-id="${o}"]`); if (d) d.open = true; });
+});
+$("list").addEventListener("click", async (e) => {
+  const id = e.target.dataset.del;
+  if (!id || !confirm("Delete this request permanently?")) return;
+  const { error } = await sb.from("gm_inquiries").delete().eq("id", id);
+  if (error) return alert(`Not deleted: ${error.message}`);
+  rows = rows.filter((r) => r.id != id); render();
+});
+
+$("csv").addEventListener("click", () => {
+  const cell = (v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
+  const head = ["Reference", "Date", "Type", "Status", "Name", "Organization", "Email", "Mobile", "Equipment", "Notes"];
+  const lines = shown().map((r) => [r.reference, new Date(r.created_at).toISOString(), r.type, r.status, r.name, r.organization, r.email, r.phone,
+    (r.items || []).map((i) => `${i.qty} x ${i.brand} ${i.model}`).join("; "), r.notes].map(cell).join(","));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + [head.map(cell).join(","), ...lines].join("\r\n")], { type: "text/csv" }));
+  a.download = `groundmasters-requests-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+});
+
+start();
+</script>
+</body>
+</html>

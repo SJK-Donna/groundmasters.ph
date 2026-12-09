@@ -208,7 +208,7 @@
         <ul class="gov-buyers" data-rise data-delay="90">
           <li>LGUs</li><li>AFP</li><li>National agencies</li><li>State universities</li><li>Government facilities</li>
         </ul>
-        <p style="margin-top:34px" data-rise data-delay="180"><a class="cta light" href="mailto:info@sjkguahan.com?subject=Government%20quotation%20request%20(Groundmasters.ph)">Request a government quotation <svg viewBox="0 0 13.7 10.7" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 .35"/></svg></a></p>
+        <p style="margin-top:34px" data-rise data-delay="180"><button class="cta light" type="button" data-request-type="Government quotation">Request a government quotation <svg viewBox="0 0 13.7 10.7" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 .35"/></svg></button></p>
       </div>
       <ol class="gov-list" data-rise data-delay="120">
         <li><b>01</b><strong>Formal peso quotations</strong><span>Itemized quotations in Philippine Peso for each unit, accessory and service.</span></li>
@@ -315,6 +315,7 @@
         <option value="Quotation">I'd like a quotation</option>
         <option value="Demo">I'd like an on-site demo</option>
         <option value="Government quotation">Government / PhilGEPS quotation</option>
+        <option value="Inquiry">General inquiry</option>
       </select>
       <input name="name" required placeholder="Full name" autocomplete="name" />
       <input name="org" placeholder="Club / company / agency" autocomplete="organization" />
@@ -322,10 +323,13 @@
       <input name="phone" placeholder="Mobile number" autocomplete="tel" />
       <textarea name="notes" rows="2" placeholder="Delivery location, timeline, notes"></textarea>
       <button class="cta" type="submit">Send request</button>
+      <p class="form-status" id="quoteStatus" role="status" aria-live="polite"></p>
     </form>
   </div>
 </aside>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="assets/js/db.js"></script>
 <script src="assets/js/product-details.js"></script>
 <script src="assets/js/catalog.js"></script>
 <script src="assets/js/branches.js"></script>

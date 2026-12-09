@@ -322,9 +322,10 @@ const drawer = $("drawer"), drawerBg = $("drawerBg");
 function openDrawer() { drawer.classList.add("open"); drawerBg.classList.add("open"); }
 function closeDrawer() { drawer.classList.remove("open"); drawerBg.classList.remove("open"); }
 document.querySelectorAll("[data-open-quote]").forEach((b) => b.addEventListener("click", openDrawer));
-document.querySelectorAll("[data-open-demo]").forEach((b) => b.addEventListener("click", () => {
+// Buttons that open the drawer on a request type: data-open-demo, or data-request-type="Government quotation"
+document.querySelectorAll("[data-open-demo], [data-request-type]").forEach((b) => b.addEventListener("click", () => {
   const type = document.querySelector("#quoteForm [name=type]");
-  if (type) type.value = "Demo";
+  if (type) type.value = b.dataset.requestType || "Demo";
   openDrawer();
 }));
 $("closeDrawer").addEventListener("click", closeDrawer);
@@ -360,19 +361,41 @@ $("quoteLines").addEventListener("click", (e) => {
   if (id == null) return;
   delete quote[id]; saveQuote(); renderQuote(); renderProducts();
 });
-$("quoteForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  const items = quoteItems();
-  const lines = items.map(({ p, qty }) => `- ${qty} x ${p.brand} ${p.model} (${p.price != null ? peso(p.price) + " each" : "price on request"})`);
-  const type = f.get("type") || "Quotation";
+// Saved to the database (assets/js/db.js); if that fails, the request opens as an email instead so it isn't lost
+function mailtoRequest(f, items, type) {
+  const lines = items.map(({ p, qty }) => `- ${qty} x ${p.brand} ${p.model}`);
   const body = [
     `Request: ${type}`,
     `Name: ${f.get("name")}`, `Organization: ${f.get("org")}`, `Email: ${f.get("email")}`, `Mobile: ${f.get("phone")}`, "",
-    "Equipment (all amounts in Philippine Peso):", ...(lines.length ? lines : ["- (none selected)"]), "",
-    `Estimated total: ${$("tGrand").textContent}`, "", `Notes: ${f.get("notes")}`,
+    "Equipment:", ...(lines.length ? lines : ["- (none selected)"]), "", `Notes: ${f.get("notes")}`,
   ].join("\n");
   location.href = `mailto:info@sjkguahan.com?subject=${encodeURIComponent(`Groundmasters.ph ${type.toLowerCase()} request`)}&body=${encodeURIComponent(body)}`;
+}
+$("quoteForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const form = e.target, f = new FormData(form), items = quoteItems();
+  const type = f.get("type") || "Quotation";
+  const button = form.querySelector("button[type=submit]");
+  const status = $("quoteStatus");
+  button.disabled = true; button.textContent = "Sending…"; status.textContent = "";
+  try {
+    const { reference } = await window.saveRequest({
+      type, source: document.title, name: f.get("name").trim(), organization: f.get("org").trim(),
+      email: f.get("email").trim(), phone: f.get("phone").trim(), notes: f.get("notes").trim(),
+      items: items.map(({ p, qty }) => ({ brand: p.brand, model: p.model, category: p.category, qty })),
+    });
+    for (const id in quote) delete quote[id];
+    saveQuote(); renderQuote(); renderProducts(); form.reset();
+    status.innerHTML = `<strong>Request sent.</strong> Your reference is <b>${esc(reference)}</b>. Our team will contact you within one business day.`;
+    status.className = "form-status ok";
+  } catch (err) {
+    console.warn("Request not saved:", err.message || err);
+    status.textContent = "We couldn't send it from the site, so it's opening in your email app instead.";
+    status.className = "form-status err";
+    mailtoRequest(f, items, type);
+  } finally {
+    button.disabled = false; button.textContent = "Send request";
+  }
 });
 
 // The equipment page opens on a brand from its link, e.g. equipment.html#brand=Smithco

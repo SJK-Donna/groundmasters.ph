@@ -533,3 +533,9 @@ a { color: inherit; }
   .js [data-rise], .js .u { opacity: 1 !important; transform: none !important; }
   .branch-map-sweep { display: none; }
 }
+
+/* Quote drawer: confirmation after a request is saved */
+.form-status { margin: 4px 0 0; font-size: 13px; line-height: 1.5; color: var(--foreground-muted); }
+.form-status:empty { display: none; }
+.form-status.ok { padding: 10px 12px; border-left: 3px solid var(--raw-green-600); background: var(--raw-ice-100); color: var(--foreground); }
+.form-status.err { color: #a33; }
