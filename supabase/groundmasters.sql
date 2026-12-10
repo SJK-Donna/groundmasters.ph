@@ -112,3 +112,6 @@ revoke update on public.gm_inquiries from anon, authenticated;
 grant update (status) on public.gm_inquiries to authenticated;
 grant insert on public.gm_inquiries to anon, authenticated;
 grant select, delete on public.gm_inquiries to authenticated;
+
+-- Tell the API about the new table and functions straight away
+notify pgrst, 'reload schema';
