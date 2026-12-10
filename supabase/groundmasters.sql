@@ -2,8 +2,8 @@
 -- Its own Supabase project (cdkfczblbnigrqwflugu), set up the same way as Golfcarts.ph's quotes: visitors can add a
 -- request, and only people in the staff table below can read or change them, in admin.html.
 -- Run this whole file once in Supabase -> SQL Editor. Running it again is safe.
--- Staff sign in with email and password: create each one in Authentication -> Users -> Add user (with
--- "Auto Confirm User" ticked), using the same email as in the staff table.
+-- Staff create their own login on admin.html (Sign up, then the confirmation link in their email); only emails in
+-- the staff table below can sign up. In Authentication -> URL Configuration, add the admin page address to Redirect URLs.
 
 -- ---------- Staff: who can use the admin, and as what ----------
 create table if not exists public.staff (
@@ -35,6 +35,14 @@ create or replace function public.staff_role() returns text
 language sql stable security definer set search_path = public as $$
     select role from public.staff where email = lower(auth.jwt() ->> 'email')
 $$;
+
+-- Whether an email is on staff (yes / no only), so admin.html's sign-up only accepts staff emails. Anyone may ask;
+-- it reveals nothing else about the staff list.
+create or replace function public.is_staff_email(check_email text) returns boolean
+language sql stable security definer set search_path = public as $$
+    select exists (select 1 from public.staff where email = lower(trim(check_email)))
+$$;
+grant execute on function public.is_staff_email(text) to anon, authenticated;
 
 -- Staff can see the staff list; super admins change it
 drop policy if exists staff_read on public.staff;

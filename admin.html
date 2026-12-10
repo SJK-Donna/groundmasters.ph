@@ -14,7 +14,8 @@
     body { background: var(--background); }
     .adm { max-width: 1200px; margin: 0 auto; padding: 28px 16px 80px; }
     .adm-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
-    .adm-top img { height: 30px; }
+    [hidden] { display: none !important; }
+    .adm-top .brand span { display: inline; }
     .adm-top .who { font-size: 13px; color: var(--foreground-muted); display: flex; gap: 14px; align-items: center; }
     .adm h1 { font-family: var(--font-display); text-transform: uppercase; font-size: clamp(28px, 5vw, 44px); margin: 28px 0 6px; line-height: 1; }
     .adm .sub { color: var(--foreground-muted); margin: 0 0 22px; font-size: 14px; }
@@ -22,7 +23,11 @@
     .login h1 { margin-top: 0; }
     .adm input, .adm select, .adm textarea { padding: 10px 12px; border: 1px solid var(--line); border-radius: 0; font: inherit; font-size: 14px; background: var(--surface); color: var(--foreground); }
     .login form { display: grid; gap: 10px; }
-    .msg { font-size: 13px; color: #a33; min-height: 1em; margin: 0; }
+    .msg { font-size: 13px; color: #a33; margin: 0; }
+    .msg:empty { display: none; }
+    .ok-msg { font-size: 14px; line-height: 1.5; margin: 0; padding: 10px 12px; border-left: 3px solid var(--raw-green-600); background: var(--raw-ice-100); }
+    .switch { margin: 18px 0 0; font-size: 13px; color: var(--foreground-muted); display: flex; flex-direction: column; gap: 6px; }
+    .switch button { font: inherit; padding: 0; border: 0; background: none; color: var(--raw-green-600); cursor: pointer; text-decoration: underline; text-align: left; }
     .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .tools input { flex: 1 1 220px; }
     .counts { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
@@ -61,19 +66,22 @@
 <body>
 <div class="adm">
   <header class="adm-top">
-    <a href="index.html"><img src="assets/gm-logo.png" alt="Groundmasters.ph" /></a>
+    <a class="brand" href="index.html"><img src="assets/gm-mark.png" alt="" /><span>GROUND<b>MASTERS</b>.PH</span></a>
     <div class="who" id="who" hidden><span id="whoEmail"></span><button class="btn ghost" type="button" id="signOut">Sign out</button></div>
   </header>
 
   <section class="login" id="login" hidden>
-    <h1>Staff sign-in</h1>
-    <p class="sub">Use your Groundmasters staff email and password.</p>
+    <h1 id="loginTitle">Staff sign-in</h1>
+    <p class="sub" id="loginSub">Use your Groundmasters staff email and password.</p>
     <form id="loginForm">
       <input name="email" type="email" required placeholder="Email" autocomplete="username" />
-      <input name="password" type="password" required placeholder="Password" autocomplete="current-password" />
-      <button class="btn" type="submit">Sign in</button>
+      <input name="password" type="password" required minlength="8" placeholder="Password" autocomplete="current-password" />
+      <input name="confirm" type="password" minlength="8" placeholder="Confirm password" autocomplete="new-password" hidden />
+      <button class="btn" type="submit" id="loginBtn">Sign in</button>
       <p class="msg" id="loginMsg"></p>
+      <p class="ok-msg" id="loginOk" hidden></p>
     </form>
+    <p class="switch" id="loginSwitch"></p>
   </section>
 
   <section id="app" hidden>
@@ -105,10 +113,55 @@ let rows = [], role = null, typeFilter = "";
 
 STATUSES.forEach((s) => $("statusFilter").insertAdjacentHTML("beforeend", `<option>${s}</option>`));
 
+// The sign-in box has four modes, as on Golfcarts.ph: sign in, sign up (staff emails only, confirmed by email),
+// forgot password (emails a reset link), and reset (reached from that link: choose a new password)
+const MODES = {
+  signin: { title: "Staff sign-in", sub: "Use your Groundmasters staff email and password.", button: "Sign in", password: true, confirm: false,
+    links: [["signup", "First time here? Sign up"], ["forgot", "Forgot your password?"]] },
+  signup: { title: "Staff sign-up", sub: "For Groundmasters staff only: use your company email and choose a password (8 characters or more).", button: "Sign up", password: true, confirm: true,
+    links: [["signin", "Already signed up? Sign in"]] },
+  forgot: { title: "Reset password", sub: "Enter your staff email and we'll send a link to choose a new password.", button: "Send reset link", password: false, confirm: false,
+    links: [["signin", "Back to sign in"]] },
+  reset: { title: "New password", sub: "Choose a new password (8 characters or more).", button: "Save password", password: true, confirm: true, email: false, links: [] },
+};
+let mode = "signin";
+const pageLink = () => location.origin + location.pathname;
+
+function setMode(m) {
+  mode = m;
+  const c = MODES[m], f = $("loginForm");
+  $("loginTitle").textContent = c.title; $("loginSub").textContent = c.sub; $("loginBtn").textContent = c.button;
+  f.email.hidden = c.email === false; f.email.required = c.email !== false;
+  f.password.hidden = !c.password; f.password.required = c.password;
+  f.password.autocomplete = c.confirm ? "new-password" : "current-password";
+  f.confirm.hidden = !c.confirm; f.confirm.required = c.confirm;
+  f.password.value = f.confirm.value = "";
+  $("loginMsg").textContent = ""; $("loginOk").hidden = true; f.querySelectorAll("input, button").forEach((el) => (el.disabled = false));
+  $("loginSwitch").innerHTML = c.links.map(([to, label]) => `<button type="button" data-mode="${to}">${label}</button>`).join("");
+  $("login").hidden = false;
+}
+$("loginSwitch").addEventListener("click", (e) => { const b = e.target.closest("[data-mode]"); if (b) setMode(b.dataset.mode); });
+
+function authMessage(error) {
+  const m = error.message || String(error);
+  if (/invalid login credentials/i.test(m)) return "That email and password don't match.";
+  if (/email not confirmed/i.test(m)) return "Confirm your email first: open the link we sent to your inbox.";
+  if (/already registered/i.test(m)) return "This email already has an account. Sign in instead, or reset your password.";
+  if (/rate limit|too many/i.test(m)) return "Too many tries. Wait a minute and try again.";
+  return m;
+}
+function done(message) {
+  $("loginOk").textContent = message; $("loginOk").hidden = false;
+  $("loginForm").querySelectorAll("input, button").forEach((el) => (el.disabled = true));
+}
+
 async function start() {
-  if (!sb) { $("login").hidden = false; $("loginMsg").textContent = "The database key is not set yet (assets/js/db.js), or this page was opened from a file."; return; }
+  if (!sb) { setMode("signin"); $("loginMsg").textContent = "The database key is not set yet (assets/js/db.js), or this page was opened from a file."; return; }
+  // A reset link signs the person in for this one step: show the new-password form instead of the requests
+  if (/type=recovery/.test(location.hash)) { setMode("reset"); return; }
+  sb.auth.onAuthStateChange((event) => { if (event === "PASSWORD_RECOVERY") setMode("reset"); });
   const { data } = await sb.auth.getSession();
-  data.session ? signedIn(data.session.user) : ($("login").hidden = false);
+  data.session ? signedIn(data.session.user) : setMode("signin");
 }
 
 async function signedIn(user) {
@@ -116,7 +169,8 @@ async function signedIn(user) {
   role = r;
   if (!role) {
     await sb.auth.signOut();
-    $("login").hidden = false; $("app").hidden = true; $("who").hidden = true;
+    $("app").hidden = true; $("who").hidden = true;
+    setMode("signin");
     $("loginMsg").textContent = "This account isn't on staff.";
     return;
   }
@@ -127,11 +181,46 @@ async function signedIn(user) {
 
 $("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const f = e.target, msg = $("loginMsg");
+  const f = e.target, msg = $("loginMsg"), button = $("loginBtn");
   msg.textContent = "";
-  const { data, error } = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
-  if (error) { msg.textContent = /invalid login/i.test(error.message) ? "That email and password don't match." : error.message; return; }
-  signedIn(data.user);
+  if (!sb) return;
+  const email = f.email.value.trim().toLowerCase(), password = f.password.value;
+  if (MODES[mode].confirm && password !== f.confirm.value) { msg.textContent = "The two passwords don't match."; return; }
+  button.disabled = true;
+  try {
+    if (mode === "signin") {
+      const { data, error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      return signedIn(data.user);
+    }
+    if (mode === "signup") {
+      // Only staff emails may sign up here; everyone else is told so before an account is made
+      const { data: staff, error: checkError } = await sb.rpc("is_staff_email", { check_email: email });
+      if (checkError) throw checkError;
+      if (!staff) { msg.textContent = "This email isn't on the Groundmasters staff list. Ask a super admin to add you first."; return; }
+      const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: pageLink() } });
+      if (error) throw error;
+      // Supabase hides whether an email is already registered: an existing account comes back with no identities
+      if (data.user && data.user.identities && !data.user.identities.length) throw new Error("already registered");
+      if (data.session) return signedIn(data.user);
+      return done(`We sent a link to ${email}. Open it to confirm your account, then sign in here.`);
+    }
+    if (mode === "forgot") {
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: pageLink() });
+      if (error) throw error;
+      return done(`If ${email} has an account, a link to choose a new password is on its way.`);
+    }
+    if (mode === "reset") {
+      const { data, error } = await sb.auth.updateUser({ password });
+      if (error) throw error;
+      history.replaceState(null, "", location.pathname);
+      return signedIn(data.user);
+    }
+  } catch (err) {
+    msg.textContent = authMessage(err);
+  } finally {
+    if ($("loginOk").hidden) button.disabled = false;
+  }
 });
 $("signOut").addEventListener("click", async () => { await sb.auth.signOut(); location.reload(); });
 
