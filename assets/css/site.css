@@ -180,7 +180,9 @@ a { color: inherit; }
 .hero > .wrap { position: relative; z-index: 1; width: 100%; }
 .hero-grid { flex: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) 236px; gap: clamp(24px, 3vw, 48px); align-items: center; }
 .hero-id .id-tag { font-size: 14px; text-transform: uppercase; line-height: .9; color: var(--foreground-muted); margin: 0 0 18px; }
-.hero h1 { font-size: clamp(52px, 6.4vw, 104px); max-width: 7.4em; }
+.hero-id { min-width: 0; container-type: inline-size; }
+/* Sized to its column, so the longest word (PHILIPPINES, about 5.1em wide) always fits beside the photo */
+.hero h1 { font-size: clamp(40px, 6.4vw, 104px); font-size: min(clamp(40px, 6.4vw, 104px), 19cqi); max-width: 7.4em; overflow-wrap: normal; }
 .meta { list-style: none; margin: 34px 0 0; padding: 0; display: grid; gap: 14px; }
 .meta li { display: flex; align-items: center; gap: 10px; font-size: 17px; text-transform: uppercase; line-height: .9; }
 .meta svg { flex: none; }
@@ -513,7 +515,7 @@ a { color: inherit; }
 @media (max-width: 639px) {
   .brand span { display: none; }
   .quote-link .ql { display: none; }
-  .hero h1 { font-size: clamp(44px, 13vw, 70px); }
+  .hero h1 { font-size: min(clamp(40px, 13vw, 70px), 19cqi); }
   .meta li { font-size: 15px; }
   .hero-panels { flex-direction: column; }
   .brands { grid-template-columns: 1fr; }

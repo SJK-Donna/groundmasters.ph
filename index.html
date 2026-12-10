@@ -695,7 +695,7 @@
   };
 
   // The wipe: the next photo uncovers upward from the foot and settles from 1.06 to 1.
-  const wipe = new Spring(1, { tension: 120, friction: 26 }, (p) => {
+  const wipe = new Spring(1, { tension: 170, friction: 26 }, (p) => {
     if (incoming < 0) return;
     const el = slides[incoming];
     el.style.clipPath = `inset(${(1 - p) * 100}% 0 0 0)`;
