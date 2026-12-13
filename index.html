@@ -289,11 +289,6 @@
             <button class="cta light" type="button" data-open-quote>Start a quote <svg viewBox="0 0 13.7 10.7" fill="none" stroke="currentColor" aria-hidden="true"><path d="M0 5.35H13M8 10.35L13 5.35L8 .35"/></svg></button>
           </div>
         </div>
-        <div class="legal">
-          <img src="assets/gm-logo.png" alt="Groundmasters.ph" />
-          <span>&copy; <span id="year"></span> SJK-Guahan Inc. All prices in Philippine Peso (₱).</span>
-          <p class="credits">Brand logos, product photos and specifications courtesy of their manufacturers. Philippines coastline from Natural Earth (public domain).</p>
-        </div>
       </div>
     </div>
   </section>
@@ -330,6 +325,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="assets/js/db.js"></script>
+<script src="assets/js/chat.js" defer></script>
 <script src="assets/js/product-details.js"></script>
 <script src="assets/js/catalog.js"></script>
 <script src="assets/js/branches.js"></script>
@@ -455,6 +451,17 @@
     for (const e of entries) if (e.isIntersecting) { play(e.target); io.unobserve(e.target); }
   }, { rootMargin: "0% 0% -12% 0%" });
   animated.filter((el) => !inHero(el)).forEach((el) => io.observe(el));
+  // The footer sits at the very end of the page, so its lowest items can never climb above that 12% margin:
+  // once its links come on screen, play all of it
+  const signoff = document.querySelector(".signoff");
+  if (signoff) {
+    const endIo = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      animated.filter((el) => signoff.contains(el)).forEach((el) => { play(el); io.unobserve(el); });
+      endIo.disconnect();
+    });
+    endIo.observe(signoff.querySelector(".foot-nav") || signoff);
+  }
 
   // ── Smooth scroll: Lenis on the shared ticker, registered first ──
   // Loaded in the background: nothing on the page waits for it, and native scrolling stands in until it arrives.
