@@ -30,9 +30,8 @@ const FEATURED = {
 };
 
 // ---------------------------------------------------------------------
-// PRODUCTS: [brand, model, category, description]. `price` (₱, VAT-inclusive)
-// is only used in the quote drawer and enquiry email. Leave it null for
-// "price on request".
+// PRODUCTS: [brand, model, category, description]. The site shows no prices:
+// every request is quoted by the team.
 // ---------------------------------------------------------------------
 const PRODUCTS = [
   ["Jacobsen", "PGM22", "Walk-behind greens mower", "Precision walk-behind reel mower for tournament-quality greens, with a floating cutting unit that follows contours closely."],
@@ -121,12 +120,11 @@ const PRODUCTS = [
   ["Trimax", "Warlord S3", "Flail mower", "Heavy-duty flail mower for long grass, scrub and rough terrain on roadsides and parklands."],
   ["Trimax", "Ezeemow", "Rotary mower", "Compact flail mower for small tractors, ideal for rough grass, orchards and lifestyle blocks."],
 ].map(([brand, model, category, desc], i) => ({
-  id: i, brand, model, category, desc, price: null,
+  id: i, brand, model, category, desc,
   // Product photo from the manufacturer's site, named after the model (e.g. "Sand Star I" -> sand-star-i.webp)
   img: `assets/products/${model.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.webp`,
 }));
 
-const peso = (n) => "₱" + Number(n || 0).toLocaleString("en-PH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = (id) => document.getElementById(id);
 
@@ -339,15 +337,10 @@ function renderQuote() {
   $("quoteCount").textContent = items.reduce((s, x) => s + x.qty, 0);
   $("quoteLines").innerHTML = items.length ? items.map(({ p, qty }) => `
     <div class="line">
-      <div><strong>${esc(p.brand)} ${esc(p.model)}</strong><small>${p.price != null ? peso(p.price) + " each" : "₱ price on request"}</small></div>
+      <div><strong>${esc(p.brand)} ${esc(p.model)}</strong><small>${esc(p.category)}</small></div>
       <input class="qty" type="number" min="1" value="${qty}" data-qty="${p.id}" aria-label="Quantity" />
       <button class="rm" type="button" data-rm="${p.id}">Remove</button>
     </div>`).join("") : `<p class="empty" style="padding:24px 0;background:none;border:0">Your quote is empty. Add equipment from the lineup.</p>`;
-  const sub = items.reduce((s, x) => s + (x.p.price || 0) * x.qty, 0);
-  const tbq = items.filter((x) => x.p.price == null).reduce((s, x) => s + x.qty, 0);
-  $("tSub").textContent = peso(sub);
-  $("tTbq").textContent = tbq;
-  $("tGrand").textContent = tbq ? `${peso(sub)} + TBQ` : peso(sub);
 }
 $("quoteLines").addEventListener("input", (e) => {
   const id = e.target.dataset.qty;

@@ -12,21 +12,14 @@
     return today ? d.toLocaleTimeString("en-PH", { hour: "numeric", minute: "2-digit" }) : d.toLocaleDateString("en-PH", { month: "short", day: "numeric" });
   };
 
-  // Tabs: Requests and Chat
-  document.querySelector(".adm-tabs").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-tab]");
-    if (!b) return;
-    document.querySelectorAll(".adm-tabs [data-tab]").forEach((x) => x.setAttribute("aria-selected", x === b));
-    $("tabRequests").hidden = b.dataset.tab !== "requests";
-    $("tabChat").hidden = b.dataset.tab !== "chat";
-    if (b.dataset.tab === "chat") load();
-  });
+  // admin.html switches the tabs; load the chats when this one is shown
+  document.addEventListener("admtab", (e) => { if (e.detail === "chat") load(); });
 
   window.startChatAdmin = () => {
     if (!CHAT_ROLES.includes(role)) return;
     $("chatTabBtn").hidden = false;
     // Marketing has no access to requests: open on Chat for them
-    if (role === "marketing") $("chatTabBtn").click();
+    if (role === "marketing") window.showTab("chat");
     load();
     clearInterval(st.timer);
     st.timer = setInterval(() => { if (!document.hidden) load(); }, POLL);

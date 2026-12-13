@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="robots" content="noindex, nofollow" />
-  <title>Requests · Groundmasters.ph admin</title>
+  <title>Admin · Groundmasters.ph</title>
   <link rel="icon" href="assets/gm-mark.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -93,6 +93,75 @@
     .cm.auto p { background: var(--raw-ice-100); font-style: italic; }
     .chat-reply { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
     .chat-reply textarea { flex: 1; resize: none; }
+    /* Quotations and price book */
+    .adm-tabs { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+    .adm-tabs button { white-space: nowrap; }
+    .qt-list { background: var(--surface); border: 1px solid var(--line); }
+    .qt-row { display: grid; grid-template-columns: 100px 1fr 140px 90px 170px 150px; gap: 14px; align-items: center; width: 100%; padding: 14px 16px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; font: inherit; font-size: 14px; color: var(--foreground); cursor: pointer; }
+    .qt-row:hover { background: var(--raw-ice-50); }
+    .qt-row .ref { font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+    .qt-row .nm strong { display: block; }
+    .qt-row .nm small, .qt-row .dt { color: var(--foreground-muted); font-size: 12px; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .low { color: #a33; }
+    .pill.q-submitted { background: var(--raw-gold-100); border-color: var(--raw-gold-500); }
+    .pill.q-approved { background: var(--raw-green-600); color: #fff; border-color: var(--raw-green-600); }
+    .pill.q-returned { color: #a33; border-color: #a33; }
+    .pill.q-sent { background: var(--foreground); color: var(--surface); border-color: var(--foreground); }
+    .qt-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+    .qt-head h2 { font-family: var(--font-display); font-size: 26px; margin: 0; display: flex; gap: 10px; align-items: center; }
+    .qt-head .qt-saved { margin-left: auto; font-size: 13px; }
+    .qt-note { margin: 0 0 14px; padding: 10px 14px; font-size: 14px; background: var(--raw-ice-100); border-left: 3px solid var(--raw-gold-500); }
+    .qt-note.ok { border-left-color: var(--raw-green-600); }
+    .qt-note.warn { border-left-color: #a33; }
+    .qt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .qt-card { background: var(--surface); border: 1px solid var(--line); padding: 14px 16px 16px; margin: 0; min-width: 0; display: grid; gap: 10px; align-content: start; }
+    .qt-card legend, .bk-form legend { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--foreground-muted); padding: 0 6px; }
+    .qt-card label, .bk-form label { display: grid; gap: 4px; font-size: 13px; }
+    .qt-card label span, .bk-form label span { color: var(--foreground-muted); font-size: 12px; }
+    .qt-card textarea { resize: vertical; }
+    .qt-h { font-family: var(--font-display); text-transform: uppercase; font-size: 18px; margin: 8px 0 8px; }
+    .qt-table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); margin-bottom: 14px; }
+    .qt-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .qt-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--foreground-muted); font-weight: 500; padding: 10px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    .qt-table th.num { text-align: right; }
+    .qt-table td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .qt-table td small { display: block; color: var(--foreground-muted); font-size: 12px; margin-top: 2px; }
+    .qt-table input { width: 120px; text-align: right; padding: 7px 8px; }
+    .qt-table input[type=number][data-k$=qty] { width: 70px; }
+    .linkish { display: block; margin: 4px 0 0 auto; font: inherit; font-size: 11px; padding: 0; border: 0; background: none; color: var(--raw-green-600); text-decoration: underline; cursor: pointer; }
+    .x-btn { font-size: 20px; line-height: 1; border: 0; background: none; cursor: pointer; color: var(--foreground-muted); padding: 4px 8px; }
+    .x-btn:hover { color: #a33; }
+    .qt-find { background: var(--surface); border: 1px solid var(--line); padding: 12px; margin-bottom: 20px; }
+    .qt-find .tools input { flex: 1 1 260px; }
+    .qt-found { max-height: 360px; overflow-y: auto; margin-top: 10px; border-top: 1px solid var(--line); }
+    .qt-hit { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; width: 100%; padding: 9px 10px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; font: inherit; font-size: 14px; color: var(--foreground); cursor: pointer; }
+    .qt-hit:hover { background: var(--raw-ice-50); }
+    .qt-hit small { display: block; color: var(--foreground-muted); font-size: 12px; }
+    .qt-hit .add-plus { font-size: 12px; text-transform: uppercase; color: var(--raw-green-600); font-weight: 700; }
+    .qt-totals > div { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; }
+    .qt-totals input { width: 140px; text-align: right; }
+    .qt-totals .grand { font-family: var(--font-display); font-size: 20px; text-transform: uppercase; }
+    .qt-totals hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; width: 100%; }
+    .qt-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 6px; }
+    .btn:disabled { opacity: .45; cursor: default; }
+    fieldset[disabled] input, fieldset[disabled] textarea, fieldset[disabled] select, .qt-table input:disabled { background: var(--raw-ice-50); color: var(--foreground); }
+    .bk-form { display: grid; gap: 14px; padding: 0 16px 16px; }
+    .bk-form fieldset { border: 1px solid var(--line); margin: 0; padding: 12px 14px 14px; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; min-width: 0; }
+    .bk-form .wide { grid-column: 1 / -1; }
+    .bk-form .chk { display: flex; gap: 8px; align-items: center; }
+    .bk-form fieldset .qt-table-wrap { grid-column: 1 / -1; margin: 0; }
+    .bk-table td:nth-child(2) { white-space: nowrap; }
+    .qt-table td:first-child { min-width: 240px; }
+    .bk-click { cursor: pointer; }
+    .bk-click:hover { background: var(--raw-ice-50); }
+    .bk-table tr.off { opacity: .55; }
+    .bk-edit > td { background: var(--raw-ice-50); padding: 12px 0 0; }
+    @media (max-width: 900px) {
+      .qt-row { grid-template-columns: 1fr auto; }
+      .qt-row .ref, .qt-row .dt, .qt-row .num:nth-of-type(4) { display: none; }
+      .qt-grid { grid-template-columns: 1fr; }
+    }
     @media (max-width: 760px) {
       .chat-admin { grid-template-columns: 1fr; height: calc(100dvh - 200px); }
       .chat-admin.is-open .chat-side { display: none; }
@@ -132,9 +201,11 @@
   <section id="app" hidden>
     <nav class="adm-tabs" role="tablist" aria-label="Admin sections">
       <button type="button" role="tab" data-tab="requests" aria-selected="true">Requests</button>
+      <button type="button" role="tab" data-tab="quotes" aria-selected="false" id="quotesTabBtn" hidden>Quotations <span class="tab-count" id="quotesCount" hidden></span></button>
+      <button type="button" role="tab" data-tab="book" aria-selected="false" id="bookTabBtn" hidden>Price book</button>
       <button type="button" role="tab" data-tab="chat" aria-selected="false" id="chatTabBtn" hidden>Chat <span class="tab-count" id="chatCount" hidden></span></button>
     </nav>
-    <div id="tabRequests">
+    <div id="tabRequests" data-panel="requests">
     <h1>Quotations &amp; inquiries</h1>
     <p class="sub" id="summary">Loading…</p>
     <div class="counts" id="typeFilter"></div>
@@ -146,7 +217,17 @@
     </div>
     <div id="list"></div>
     </div>
-    <div id="tabChat" hidden>
+    <div id="tabQuotes" data-panel="quotes" hidden>
+      <h1>Quotations</h1>
+      <p class="sub">Priced quotations from the price book. Approved by gross profit, then printed to PDF for the customer.</p>
+      <div id="quotesAdmin"></div>
+    </div>
+    <div id="tabBook" data-panel="book" hidden>
+      <h1>Price book</h1>
+      <p class="sub">Supplier costs for staff only, from the SJK App's brand costing tools. The website never shows these.</p>
+      <div id="bookAdmin"></div>
+    </div>
+    <div id="tabChat" data-panel="chat" hidden>
       <h1>Chat</h1>
       <p class="sub" id="chatSummary">Messages from the chat bubble on the website.</p>
       <div id="chatAdmin"></div>
@@ -166,6 +247,16 @@ const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const when = (iso) => new Date(iso).toLocaleString("en-PH", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 let rows = [], role = null, typeFilter = "";
+
+// Tabs: Requests, Quotations, Price book, Chat. Each tab's script listens for "admtab" to load when it is shown.
+window.showTab = (name) => {
+  document.querySelectorAll(".adm-tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name));
+  document.querySelectorAll("[data-panel]").forEach((el) => (el.hidden = el.dataset.panel !== name));
+  document.dispatchEvent(new CustomEvent("admtab", { detail: name }));
+};
+document.querySelector(".adm-tabs").addEventListener("click", (e) => { const b = e.target.closest("[data-tab]"); if (b) window.showTab(b.dataset.tab); });
+window.adminRows = () => rows;
+window.reloadRequests = () => load();
 
 STATUSES.forEach((s) => $("statusFilter").insertAdjacentHTML("beforeend", `<option>${s}</option>`));
 
@@ -233,6 +324,7 @@ async function signedIn(user) {
   $("login").hidden = true; $("app").hidden = false; $("who").hidden = false;
   $("whoEmail").textContent = `${user.email} · ${role}`;
   load();
+  window.startQuotesAdmin?.(user);
   window.startChatAdmin?.();
 }
 
@@ -332,6 +424,7 @@ function render() {
           <h4>Status</h4>
           <div class="status-row">
             ${canEdit ? `<select data-status="${r.id}" aria-label="Status">${STATUSES.map((s) => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("")}</select>` : `<span class="pill ${esc(r.status)}">${esc(r.status)}</span>`}
+            ${role === "master" || role === "sales" ? `<button class="btn" type="button" data-quote="${r.id}">Create quotation</button>` : ""}
             ${role === "master" ? `<button class="btn danger" type="button" data-del="${r.id}">Delete</button>` : ""}
           </div>
           ${r.status_by ? `<p style="margin-top:8px;font-size:12px;color:var(--foreground-muted)">Last changed by ${esc(r.status_by)}, ${when(r.status_at)}</p>` : ""}
@@ -356,6 +449,8 @@ $("list").addEventListener("change", async (e) => {
   open.forEach((o) => { const d = document.querySelector(`.rq[data-id="${o}"]`); if (d) d.open = true; });
 });
 $("list").addEventListener("click", async (e) => {
+  const qid = e.target.dataset.quote;
+  if (qid) return window.newQuotationFor?.(rows.find((r) => r.id == qid));
   const id = e.target.dataset.del;
   if (!id || !confirm("Delete this request permanently?")) return;
   const { error } = await sb.from("gm_inquiries").delete().eq("id", id);
@@ -374,8 +469,10 @@ $("csv").addEventListener("click", () => {
   a.click();
 });
 
-start();
+// After the tab scripts below have loaded (admin-quotes.js, admin-chat.js), so signing in can start them
+addEventListener("DOMContentLoaded", start);
 </script>
+<script src="assets/js/admin-quotes.js"></script>
 <script src="assets/js/admin-chat.js"></script>
 </body>
 </html>
