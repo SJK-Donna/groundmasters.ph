@@ -272,12 +272,11 @@ function fillDetails(p) {
     ${overview.length ? `<h3>From the manufacturer</h3>${overview.map((t) => `<p class="desc" style="margin-top:8px;font-size:14px">${esc(t)}</p>`).join("")}` : ""}
     ${feats.length ? `<h3>Features</h3><ul class="pd-feats">${feats.map((f) => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
     ${specs.length ? `<h3>Specifications</h3><table class="pd-specs"><tbody>${specs.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
-      ${d.shared ? `<p class="pd-note">Specifications are from the manufacturer's page for this model range; your quotation confirms the exact configuration.</p>` : ""}`
-      : `<h3>Specifications</h3><p class="pd-note">${d.shared && (overview.length || feats.length) ? "Details above are from the manufacturer's page for this model range. " : ""}Full specifications are on the manufacturer's page, and we'll include them with your quotation.</p>`}
+      ${d.shared ? `<p class="pd-note">Specifications are from the manufacturer for this model range; your quotation confirms the exact configuration.</p>` : ""}`
+      : `<h3>Specifications</h3><p class="pd-note">${d.shared && (overview.length || feats.length) ? "Details above are from the manufacturer for this model range. " : ""}We'll include the full specifications with your quotation.</p>`}
     <div class="pd-actions">
       <button class="add ${inQ ? "added" : ""}" type="button" data-pd-add>${inQ ? "✓ In quote" : "Add to quote"}</button>
       <button class="cta" type="button" data-pd-demo>Request a demo</button>
-      ${d.page ? `<a class="tlink" href="${esc(d.page)}" target="_blank" rel="noopener">Manufacturer's page ↗</a>` : ""}
     </div>`;
   $("pdPrev").hidden = $("pdNext").hidden = shown.length < 2;
 }
