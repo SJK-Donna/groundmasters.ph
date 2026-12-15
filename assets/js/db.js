@@ -12,7 +12,13 @@ window.saveRequest = async function (row) {
   const reference = `GM-${prefix}-${Math.floor(100000 + Math.random() * 900000)}`;
   // Sent by a signed-in Member: kept with their account (account.js, supabase/add-members.sql)
   const member = window.gmAccount && window.gmAccount.member;
-  const { error } = await window.gmDB.from("gm_inquiries").insert({ ...row, reference, ...(member ? { member_id: member.id } : {}) });
+  const full = { ...row, reference, ...(member ? { member_id: member.id } : {}) };
+  let { error } = await window.gmDB.from("gm_inquiries").insert(full);
+  // Before supabase/add-location.sql has run there's no location column: the location goes at the top of the notes
+  if (error && full.location != null && /location/i.test(error.message || "")) {
+    const { location: where, ...rest } = full;
+    ({ error } = await window.gmDB.from("gm_inquiries").insert({ ...rest, notes: [where && `Location: ${where}`, rest.notes].filter(Boolean).join("\n") }));
+  }
   if (error) throw error;
   return { reference };
 };

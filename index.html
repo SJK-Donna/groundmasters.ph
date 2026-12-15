@@ -295,7 +295,7 @@
 </main>
 
 <div class="drawer-bg" id="drawerBg"></div>
-<aside class="drawer" id="drawer" aria-label="Quote request">
+<aside class="drawer" id="drawer" aria-label="Quote request" data-lenis-prevent>
   <div class="drawer-head">
     <h3>My Quote</h3>
     <button class="x" type="button" id="closeDrawer" aria-label="Close">&times;</button>
@@ -313,7 +313,13 @@
       <input name="org" placeholder="Club / company / agency" autocomplete="organization" />
       <input name="email" type="email" required placeholder="Email" autocomplete="email" />
       <input name="phone" placeholder="Mobile number" autocomplete="tel" />
-      <textarea name="notes" rows="2" placeholder="Delivery location, timeline, notes"></textarea>
+      <!-- Delivery location: region, then its city or municipality, then its barangay (assets/data, from the PSA's PSGC; catalog.js) -->
+      <select name="region" id="qRegion" required aria-label="Region" autocomplete="address-level1"><option value="">Region</option></select>
+      <input name="city" id="qCity" required placeholder="City or municipality" aria-label="City or municipality" list="qCityList" autocomplete="address-level2" disabled />
+      <datalist id="qCityList"></datalist>
+      <input name="barangay" id="qBarangay" required placeholder="Barangay" aria-label="Barangay" list="qBarangayList" autocomplete="address-level3" disabled />
+      <datalist id="qBarangayList"></datalist>
+      <textarea name="notes" rows="2" placeholder="Timeline, notes"></textarea>
       <button class="cta" type="submit">Send request</button>
       <p class="form-status" id="quoteStatus" role="status" aria-live="polite"></p>
     </form>

@@ -158,7 +158,7 @@
     if (st.error) { window.showTab("quotes"); return paintQuotes(); }
     const fields = {
       inquiry_id: inq.id,
-      customer: { name: inq.name || "", organization: inq.organization || "", email: inq.email || "", phone: inq.phone || "", address: "" },
+      customer: { name: inq.name || "", organization: inq.organization || "", email: inq.email || "", phone: inq.phone || "", address: inq.location || "" },
       title: (inq.items || []).map((i) => `${i.brand} ${i.model}`).join(", ").slice(0, 200),
     };
     const q = await createQuote(fields);

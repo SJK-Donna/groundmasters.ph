@@ -388,7 +388,7 @@ async function load() {
 function shown() {
   const q = $("q").value.trim().toLowerCase(), st = $("statusFilter").value;
   return rows.filter((r) => (!typeFilter || r.type === typeFilter) && (!st || r.status === st) &&
-    (!q || [r.reference, r.name, r.email, r.organization, r.phone, r.notes, ...(r.items || []).map((i) => `${i.brand} ${i.model}`)].join(" ").toLowerCase().includes(q)));
+    (!q || [r.reference, r.name, r.email, r.organization, r.phone, r.location, r.notes, ...(r.items || []).map((i) => `${i.brand} ${i.model}`)].join(" ").toLowerCase().includes(q)));
 }
 
 function render() {
@@ -414,6 +414,7 @@ function render() {
           <h4>Contact</h4>
           <p>${esc(r.name)}${r.organization ? `, ${esc(r.organization)}` : ""}<br>
             <a href="mailto:${esc(r.email)}?subject=${encodeURIComponent(`Your Groundmasters.ph request ${r.reference}`)}">${esc(r.email)}</a>${r.phone ? `<br><a href="tel:${esc(r.phone.replace(/[^\d+]/g, ""))}">${esc(r.phone)}</a>` : ""}</p>
+          ${r.location ? `<h4>Location</h4><p>${esc(r.location)}</p>` : ""}
           <h4>Equipment</h4>
           ${(r.items || []).length ? `<ul>${r.items.map((i) => `<li>${esc(i.qty)} × ${esc(i.brand)} ${esc(i.model)} <small>(${esc(i.category)})</small></li>`).join("")}</ul>` : "<p>None selected</p>"}
           <h4>Notes</h4><p class="notes">${esc(r.notes) || "—"}</p>
@@ -460,8 +461,8 @@ $("list").addEventListener("click", async (e) => {
 
 $("csv").addEventListener("click", () => {
   const cell = (v) => `"${String(v == null ? "" : v).replace(/"/g, '""')}"`;
-  const head = ["Reference", "Date", "Type", "Status", "Name", "Organization", "Email", "Mobile", "Equipment", "Notes"];
-  const lines = shown().map((r) => [r.reference, new Date(r.created_at).toISOString(), r.type, r.status, r.name, r.organization, r.email, r.phone,
+  const head = ["Reference", "Date", "Type", "Status", "Name", "Organization", "Email", "Mobile", "Location", "Equipment", "Notes"];
+  const lines = shown().map((r) => [r.reference, new Date(r.created_at).toISOString(), r.type, r.status, r.name, r.organization, r.email, r.phone, r.location,
     (r.items || []).map((i) => `${i.qty} x ${i.brand} ${i.model}`).join("; "), r.notes].map(cell).join(","));
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob(["﻿" + [head.map(cell).join(","), ...lines].join("\r\n")], { type: "text/csv" }));

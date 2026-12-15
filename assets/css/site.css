@@ -264,7 +264,7 @@ a { color: inherit; }
 .brand-card:hover, .brand-card:focus-visible { background: var(--surface-dark-raised); }
 /* The brand's own logo on a white plate, so every mark reads in its own colours */
 .brand-logo { display: grid; place-items: center; height: 104px; margin-bottom: 20px; background: #fff; padding: 18px 26px; }
-.brand-logo img { max-height: 58px; max-width: 78%; width: auto; height: auto; object-fit: contain; transition: transform 250ms var(--ease-plate); }
+.brand-logo img { max-height: 58px; max-width: min(78%, 200px); width: auto; height: auto; object-fit: contain; transition: transform 250ms var(--ease-plate); }
 .brand-card:hover .brand-logo img { transform: scale(1.05); }
 .brand-card .tag, .brand-card h3, .brand-card p, .brand-card .n { margin-left: 24px; margin-right: 24px; }
 .brand-card .tag { font-size: 12px; font-weight: 500; text-transform: uppercase; letter-spacing: -.02em; line-height: .9; color: var(--accent-on-dark); }
@@ -448,20 +448,22 @@ a { color: inherit; }
 .drawer {
   position: fixed; top: 0; right: 0; height: 100%; width: min(460px, 100%); background: var(--background); z-index: 71;
   transform: translateX(100%); transition: transform 250ms var(--ease-plate); display: flex; flex-direction: column;
+  overflow-y: auto; overscroll-behavior: contain; /* the whole drawer scrolls, so the form and its button are always reachable */
 }
 .drawer.open { transform: none; }
 .drawer-bg.open { display: block; }
-.drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 22px 22px 16px; border-bottom: 1px solid var(--line); }
+.drawer-head { position: sticky; top: 0; z-index: 1; background: var(--background); display: flex; justify-content: space-between; align-items: center; padding: 22px 22px 16px; border-bottom: 1px solid var(--line); }
 .drawer-head h3 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 28px; text-transform: uppercase; line-height: .95; }
 .x { border: 0; background: none; font-size: 28px; line-height: 1; cursor: pointer; color: var(--foreground); }
-.drawer-body { flex: 1; overflow: auto; padding: 8px 22px; }
+.drawer-body { flex: 1 0 auto; padding: 8px 22px; }
 .line { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
 .line strong { font-family: var(--font-display); font-weight: 500; text-transform: uppercase; font-size: 17px; line-height: 1; }
 .line small { color: var(--foreground-muted); display: block; margin-top: 4px; }
 .qty { width: 58px; padding: 8px; border: 1px solid var(--line); font: inherit; background: var(--surface); }
 .rm { border: 0; background: none; color: #B0492F; cursor: pointer; font: inherit; font-size: 12px; text-transform: uppercase; }
 .totals { padding: 18px 22px 22px; border-top: 1px solid var(--line); background: var(--surface); }
-.form { display: grid; gap: 8px; margin-top: 14px; }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 14px; }
+.form > * { min-width: 0; width: 100%; } /* long region names in the list must not widen the form */
 .form input, .form textarea, .form select { padding: 11px 12px; border: 1px solid var(--line); border-radius: 0; font: inherit; font-size: 14px; background: var(--background); }
 .form .cta { width: 100%; margin-top: 4px; }
 

@@ -316,7 +316,7 @@ $("pdBody").addEventListener("click", (e) => {
 
 // ── Quote drawer ────────────────────────────────────────────
 const drawer = $("drawer"), drawerBg = $("drawerBg");
-function openDrawer() { drawer.classList.add("open"); drawerBg.classList.add("open"); }
+function openDrawer() { drawer.classList.add("open"); drawerBg.classList.add("open"); loadLocations(); }
 function closeDrawer() { drawer.classList.remove("open"); drawerBg.classList.remove("open"); }
 document.querySelectorAll("[data-open-quote]").forEach((b) => b.addEventListener("click", openDrawer));
 // Buttons that open the drawer on a request type: data-open-demo, or data-request-type="Government quotation"
@@ -353,12 +353,66 @@ $("quoteLines").addEventListener("click", (e) => {
   if (id == null) return;
   delete quote[id]; saveQuote(); renderQuote(); renderProducts();
 });
+// ---------------------------------------------------------------------
+// Delivery location: the region, then its city or municipality, then its barangay, typed and picked from the
+// lists (assets/data/ph-locations.json and assets/data/barangays/<the region's place in that list>.json, from
+// the PSA's PSGC). Loaded when the quote drawer first opens; the last location used is filled in next time.
+// ---------------------------------------------------------------------
+let PH_LOCATIONS = null;
+const PH_BARANGAYS = {}, LOCATION_KEY = "gm-quote-location";
+async function loadLocations() {
+  const region = $("qRegion");
+  if (!region || PH_LOCATIONS) return;
+  try { PH_LOCATIONS = await (await fetch("assets/data/ph-locations.json")).json(); } catch (e) { return; }
+  region.insertAdjacentHTML("beforeend", PH_LOCATIONS.map(([r]) => `<option>${esc(r)}</option>`).join(""));
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(LOCATION_KEY) || "null"); } catch (e) { /* private mode */ }
+  if (saved && !region.value && PH_LOCATIONS.some(([r]) => r === saved.region)) {
+    region.value = saved.region; onRegion();
+    $("qCity").value = saved.city || "";
+    await onCity();
+    if ([...$("qBarangayList").options].some((o) => o.value === saved.barangay)) $("qBarangay").value = saved.barangay;
+  }
+}
+function onRegion() {
+  const region = $("qRegion"), city = $("qCity");
+  const cities = ((PH_LOCATIONS || []).find(([r]) => r === region.value) || [, []])[1];
+  $("qCityList").innerHTML = cities.map((c) => `<option value="${esc(c)}"></option>`).join("");
+  city.disabled = !region.value;
+  if (city.value && !cities.includes(city.value)) city.value = "";
+  onCity();
+}
+// The barangays show once the city matches one on the list
+async function onCity() {
+  const region = $("qRegion"), city = $("qCity"), barangay = $("qBarangay"), list = $("qBarangayList");
+  const i = (PH_LOCATIONS || []).findIndex(([r]) => r === region.value), wanted = city.value.trim();
+  const ready = i >= 0 && PH_LOCATIONS[i][1].includes(wanted);
+  let names = [];
+  if (ready) {
+    if (!PH_BARANGAYS[i]) { try { PH_BARANGAYS[i] = await (await fetch(`assets/data/barangays/${i}.json`)).json(); } catch (e) { PH_BARANGAYS[i] = null; } }
+    if (city.value.trim() !== wanted) return; // the city changed while the list was loading
+    names = (PH_BARANGAYS[i] || {})[wanted] || [];
+  }
+  if (list.dataset.city === wanted && names.length) return;
+  list.dataset.city = wanted;
+  list.innerHTML = names.map((b) => `<option value="${esc(b)}"></option>`).join("");
+  barangay.disabled = !ready; // without the list (it didn't load), the barangay can still be typed
+  if (barangay.value && !(ready && (!names.length || names.includes(barangay.value)))) barangay.value = "";
+}
+if ($("qRegion")) { $("qRegion").addEventListener("change", onRegion); $("qCity").addEventListener("input", onCity); }
+// "Alabang, Muntinlupa City, NCR – National Capital Region"; also kept for next time
+function locationText(f) {
+  const region = (f.get("region") || "").trim(), city = (f.get("city") || "").trim(), barangay = (f.get("barangay") || "").trim();
+  if (region) try { localStorage.setItem(LOCATION_KEY, JSON.stringify({ region, city, barangay })); } catch (e) { /* private mode */ }
+  return [barangay, city, region].filter(Boolean).join(", ");
+}
+
 // Saved to the database (assets/js/db.js); if that fails, the request opens as an email instead so it isn't lost
 function mailtoRequest(f, items, type) {
   const lines = items.map(({ p, qty }) => `- ${qty} x ${p.brand} ${p.model}`);
   const body = [
     `Request: ${type}`,
-    `Name: ${f.get("name")}`, `Organization: ${f.get("org")}`, `Email: ${f.get("email")}`, `Mobile: ${f.get("phone")}`, "",
+    `Name: ${f.get("name")}`, `Organization: ${f.get("org")}`, `Email: ${f.get("email")}`, `Mobile: ${f.get("phone")}`, `Location: ${locationText(f)}`, "",
     "Equipment:", ...(lines.length ? lines : ["- (none selected)"]), "", `Notes: ${f.get("notes")}`,
   ].join("\n");
   location.href = `mailto:info@sjkguahan.com?subject=${encodeURIComponent(`Groundmasters.ph ${type.toLowerCase()} request`)}&body=${encodeURIComponent(body)}`;
@@ -373,11 +427,11 @@ $("quoteForm").addEventListener("submit", async (e) => {
   try {
     const { reference } = await window.saveRequest({
       type, source: document.title, name: f.get("name").trim(), organization: f.get("org").trim(),
-      email: f.get("email").trim(), phone: f.get("phone").trim(), notes: f.get("notes").trim(),
+      email: f.get("email").trim(), phone: f.get("phone").trim(), location: locationText(f), notes: f.get("notes").trim(),
       items: items.map(({ p, qty }) => ({ brand: p.brand, model: p.model, category: p.category, qty })),
     });
     for (const id in quote) delete quote[id];
-    saveQuote(); renderQuote(); renderProducts(); form.reset();
+    saveQuote(); renderQuote(); renderProducts(); form.reset(); onRegion();
     status.innerHTML = `<strong>Request sent.</strong> Your reference is <b>${esc(reference)}</b>. Our team will contact you within one business day.`;
     status.className = "form-status ok";
   } catch (err) {
