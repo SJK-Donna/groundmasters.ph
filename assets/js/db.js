@@ -10,7 +10,9 @@ window.saveRequest = async function (row) {
   if (!window.gmDB) throw new Error("Requests can't be sent from this page");
   const prefix = { Demo: "DM", "Government quotation": "GV", Inquiry: "IN" }[row.type] || "QT";
   const reference = `GM-${prefix}-${Math.floor(100000 + Math.random() * 900000)}`;
-  const { error } = await window.gmDB.from("gm_inquiries").insert({ ...row, reference });
+  // Sent by a signed-in Member: kept with their account (account.js, supabase/add-members.sql)
+  const member = window.gmAccount && window.gmAccount.member;
+  const { error } = await window.gmDB.from("gm_inquiries").insert({ ...row, reference, ...(member ? { member_id: member.id } : {}) });
   if (error) throw error;
   return { reference };
 };
