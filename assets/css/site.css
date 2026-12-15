@@ -125,8 +125,8 @@ a { color: inherit; }
 .brand img { height: 34px; width: auto; }
 .brand span { font-family: var(--font-display); font-weight: 700; font-size: 19px; letter-spacing: .02em; color: var(--green-deep); }
 .brand span b { color: var(--raw-gold-500); font-weight: 700; }
-.mast-nav { position: absolute; left: 50%; transform: translateX(-50%); }
-.mast-nav ul { list-style: none; display: flex; gap: clamp(24px, 3.4vw, 56px); margin: 0; padding: 0; }
+.mast-nav { margin: 0 24px; } /* sits between the logo and the right-hand links (the bar spaces them evenly) */
+.mast-nav ul { list-style: none; display: flex; gap: clamp(22px, 2.3vw, 48px); margin: 0; padding: 0; }
 .mast-nav a { font-size: 14px; text-transform: uppercase; line-height: .9; text-decoration: none; color: var(--foreground); transition: color 150ms var(--ease-entrance); white-space: nowrap; }
 .mast-nav a:hover { color: var(--accent); }
 .quote-link { font: inherit; font-size: 15px; font-weight: 700; text-transform: uppercase; line-height: .9; background: none; border: 0; cursor: pointer; color: var(--foreground); padding: 8px 0; transition: color 150ms var(--ease-entrance); white-space: nowrap; }
@@ -136,6 +136,10 @@ a { color: inherit; }
 .burger i { display: block; width: 24px; height: 1px; background: var(--foreground); }
 .burger i + i { margin-top: 5px; }
 .mast-right { display: flex; align-items: center; gap: 18px; position: relative; z-index: 1; }
+/* SJK Guahan, the parent company: its logo links to sjkguahan.com (as on Golfcarts.ph) */
+.mast-sjk { display: flex; align-items: center; padding-left: 18px; border-left: 1px solid var(--line); transition: opacity 150ms var(--ease-entrance); }
+.mast-sjk img { display: block; height: 22px; width: auto; }
+.mast-sjk:hover { opacity: .75; }
 
 .sheet { position: fixed; inset: 0; z-index: 60; background: var(--background); padding: 18px var(--gutter) 32px; display: none; flex-direction: column; opacity: 0; }
 .sheet.open { display: flex; }
@@ -364,8 +368,6 @@ a { color: inherit; }
 .about-stats div { display: flex; flex-direction: column; gap: 10px; }
 .about-stats b { font-family: var(--font-display); font-weight: 500; font-size: 44px; line-height: .72; letter-spacing: -.04em; }
 .about-stats span { font-size: 12px; text-transform: uppercase; line-height: .9; color: var(--foreground-muted); }
-.about .sister { margin-top: 26px; font-size: 14px; color: rgb(11 18 14 / .7); }
-.about .sister a { color: var(--accent); font-weight: 500; }
 
 /* ── 7 · Branches map (after golfcarts.ph) ───────────────── */
 #branches { border-top: 1px solid var(--line); background: var(--surface); position: relative; z-index: 21; }
@@ -664,6 +666,8 @@ html.acct-locked { overflow: hidden; }
 @media (max-width: 639px) {
   .acct-link .acct-label { display: none; }
   .mast-right { gap: 14px; }
+  .mast-sjk { padding-left: 14px; }
+  .mast-sjk img { height: 18px; }
 }
 
 /* ── Mobile layout (phones, ≤639px) ─────────────────────────
