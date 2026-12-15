@@ -95,7 +95,7 @@
       <input name="name" required placeholder="Full name" autocomplete="name" />
       <input name="org" placeholder="Club / company / agency" autocomplete="organization" />
       <input name="email" type="email" required placeholder="Email" autocomplete="email" />
-      <input name="phone" placeholder="Mobile number" autocomplete="tel" />
+      <input name="phone" type="tel" inputmode="tel" placeholder="Mobile number" autocomplete="tel" />
       <!-- Delivery location: region, then its city or municipality, then its barangay (assets/data, from the PSA's PSGC; catalog.js) -->
       <select name="region" id="qRegion" required aria-label="Region" autocomplete="address-level1"><option value="">Region</option></select>
       <input name="city" id="qCity" required placeholder="City or municipality" aria-label="City or municipality" list="qCityList" autocomplete="address-level2" disabled />
@@ -112,6 +112,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="assets/js/db.js"></script>
 <script src="assets/js/chat.js" defer></script>
+<script src="assets/js/mobile.js" defer></script>
 <script src="assets/js/account.js" defer></script>
 <script src="assets/js/product-details.js"></script>
 <script src="assets/js/catalog.js"></script>
