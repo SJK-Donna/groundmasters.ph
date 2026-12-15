@@ -75,7 +75,7 @@
         ${s.sub ? `<p class="acct-sub">${s.sub}</p>` : ""}
         ${reason && tabs ? `<p class="acct-reason">${esc(reason)}</p>` : ""}
         ${s.button ? `<form class="acct-form" novalidate>${s.body()}<p class="acct-error" role="alert"></p><button type="submit" class="cta acct-submit">${s.button}</button>
-          ${mode === "signup" ? `<p class="acct-foot">Already a member? <button type="button" class="acct-linkbtn" data-mode="login">Log in</button></p>` : ""}
+          ${mode === "signup" ? `<p class="acct-foot">Already a member? <button type="button" class="acct-linkbtn" data-mode="login">Log in</button> · <button type="button" class="acct-linkbtn" data-mode="forgot">Forgot password?</button></p>` : ""}
           ${mode === "login" ? `<p class="acct-foot">New here? <button type="button" class="acct-linkbtn" data-mode="signup">Create an account</button></p>` : ""}
           ${mode === "forgot" ? `<p class="acct-foot"><button type="button" class="acct-linkbtn" data-mode="login">Back to log in</button></p>` : ""}
         </form>` : `<div class="acct-form">${s.body()}<button type="button" class="cta acct-submit" data-mode="login">Back to log in</button></div>`}
@@ -105,7 +105,14 @@
     const b = e.target.closest("button");
     if (!b) return;
     if (b.dataset.close !== undefined) return close();
-    if (b.dataset.mode) return open(b.dataset.mode, reason);
+    if (b.dataset.mode) {
+      // Keep the email already typed when switching between sign up, log in and forgot password
+      const typed = modal.querySelector("input[type=email]")?.value || "";
+      open(b.dataset.mode, reason);
+      const next = modal.querySelector("input[type=email]");
+      if (next && typed && !next.value) next.value = typed;
+      return;
+    }
     if (b.dataset.showpw !== undefined) {
       const input = b.previousElementSibling, show = input.type === "password";
       input.type = show ? "text" : "password"; b.textContent = show ? "Hide" : "Show"; b.setAttribute("aria-pressed", String(show));
