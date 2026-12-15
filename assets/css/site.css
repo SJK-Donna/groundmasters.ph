@@ -499,7 +499,7 @@ a { color: inherit; }
   .tabs button { font-size: 12px; flex-direction: column; gap: 6px; }
   .hero-foot { grid-template-columns: 1fr; gap: 18px; align-items: start; }
   .hero-foot .right { justify-content: flex-start; }
-  .brands-sec { padding: 140px 0 72px; }
+  .brands-sec { padding: 196px 0 72px; } /* clears the 168px chequered seam above the heading */
   .sec { padding: 80px 0; }
   .services { grid-template-columns: 1fr; gap: 16px; }
   .gov-grid, .about-grid, .branch-grid { grid-template-columns: 1fr; }
