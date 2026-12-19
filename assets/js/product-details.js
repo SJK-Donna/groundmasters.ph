@@ -2487,24 +2487,6 @@ window.PRODUCT_DETAILS = {
    ]
   ]
  },
- "Air2G2": {
-  "page": "https://campeyturfcare.com/portfolio-items/air2g2-air-injection-machine-3/",
-  "features": [
-   "Compaction Relief: Fractures hardpan layers without disruption to roots or playing surfaces",
-   "Porosity Increased: Lateral air injections increase pore space, promote faster drainage and root development",
-   "Respiration Enhanced: Forces oxygen in and pushes CO2 and other anaerobic gases out for root zone gas exchange",
-   "Immediately relieves soil compaction",
-   "No downtime or turf disruption—lawns, sports fields and golf courses are ready to use right after treatment",
-   "Easy to operate, easy to train your crew to use",
-   "No post-application cleanup necessary!",
-   "Instantly breaks through compacted soil, brings air to suffocating roots"
-  ],
-  "overview": [
-   "The Air2G2 336 is an easy-to-operate, self-propelled machine proudly made in the USA. The Air2G2 336 uses three probes to laterally inject pressurised air up to 12-inches beneath the surface of the soil to fracture the compacted layers that form as a result of foot traffic, mechanical traffic and nature’s daily wear and tear.",
-   "These laterally injected air blasts loosen up compacted soil immediately but without any disruption to the surface of the turf or the roots below. With frequent use, the Air2G2 336 creates surfaces that are healthy, firm and ready for play immediately after treatment. Air is everything to anything that lives, and for your soil, the Air2G2 336 is a breath of fresh air.",
-   "• Compaction Relief: Fractures hardpan layers without disruption to roots or playing surfaces"
-  ]
- },
  "Koro FTM 1.2": {
   "page": "https://campeyturfcare.com/portfolio-items/koro-ftm-2/",
   "overview": [
